@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
@@ -25,38 +26,220 @@ import java.util.Locale
 @Composable
 fun HomeScreen(vm: MoonViewModel, state: UiState) {
     var modeFilter by remember { mutableStateOf("All") }
+    var statusFilter by remember { mutableStateOf("All") }
+    var showDepositQuick by remember { mutableStateOf(false) }
+    var detailsTourney by remember { mutableStateOf<Tournament?>(null) }
+
     val user = state.currentUser ?: return
-    val list = state.db.tournaments.filter { modeFilter == "All" || it.mode == modeFilter }
+    val all = state.db.tournaments
+    val liveCount = all.count { it.status == "live" }
+    val upcomingCount = all.count { it.status == "upcoming" }
+    val totalPrize = all.sumOf { it.prizePool.toInt() }
+
+    val list = all.filter { t ->
+        val mOk = modeFilter == "All" || t.mode.equals(modeFilter, ignoreCase = true)
+        val sOk = statusFilter == "All" || t.status.equals(statusFilter, ignoreCase = true)
+        mOk && sOk
+    }
 
     LazyColumn(
-        contentPadding = PaddingValues(14.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // 1. Compact Announcement Pill with Cyan Dot (exact v1.0.1 style)
         item {
-            GlassCard(borderColor = MoonColors.Cyan.copy(0.32f), padding = 14.dp) {
-                Text(state.db.settings.announcement, color = Color(0xFF9FF3FF), fontSize = 12.sp)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color.White.copy(0.04f))
+                    .border(1.dp, Color.White.copy(0.11f), RoundedCornerShape(12.dp))
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(MoonColors.Cyan)
+                )
+                Text(
+                    state.db.settings.announcement,
+                    color = Color(0xFFCBD5E1),
+                    fontSize = 11.5.sp,
+                    maxLines = 2
+                )
             }
         }
+
+        // 2. Hero Glass Banner (matches browser v1.0.1 pixel-for-pixel!)
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("All", "Solo", "Duo", "Squad").forEach { m ->
-                    val active = modeFilter == m
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                Color(0xFF16203E).copy(alpha = 0.78f),
+                                Color(0xFF0C101E).copy(alpha = 0.74f)
+                            )
+                        )
+                    )
+                    .border(1.dp, Color.White.copy(0.15f), RoundedCornerShape(20.dp))
+                    .padding(16.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(MoonColors.Gold.copy(0.14f))
+                        .border(1.dp, MoonColors.Gold.copy(0.36f), RoundedCornerShape(999.dp))
+                        .padding(horizontal = 10.dp, vertical = 3.dp)
+                ) {
+                    Text(
+                        "FREE FIRE ESPORTS",
+                        color = Color(0xFFFDE68A),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.8.sp
+                    )
+                }
+
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Compete Under the Moon. Win Big Daily.",
+                    color = Color.White,
+                    fontSize = 21.sp,
+                    fontWeight = FontWeight.Bold,
+                    lineHeight = 25.sp
+                )
+                Spacer(Modifier.height(12.dp))
+
+                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    GlowButton(
+                        text = "Add Money",
+                        gold = true,
+                        modifier = Modifier.width(118.dp).height(38.dp),
+                        onClick = { showDepositQuick = true }
+                    )
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(if (active) Color.White.copy(0.16f) else Color.White.copy(0.05f))
-                            .border(1.dp, if (active) MoonColors.Cyan else MoonColors.GlassBorder, RoundedCornerShape(999.dp))
-                            .clickable { modeFilter = m }
-                            .padding(horizontal = 14.dp, vertical = 6.dp)
+                            .width(112.dp)
+                            .height(38.dp)
+                            .clip(RoundedCornerShape(11.dp))
+                            .background(Color.White.copy(0.06f))
+                            .border(1.dp, Color.White.copy(0.18f), RoundedCornerShape(11.dp))
+                            .clickable { vm.setTab("matches") },
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text(m, color = if (active) Color.White else MoonColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("My Matches", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp)
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    HeroStatBox("$liveCount", "Live", Modifier.weight(1f))
+                    HeroStatBox("$upcomingCount", "Upcoming", Modifier.weight(1f))
+                    HeroStatBox("₹${totalPrize}", "Prize Pool", Modifier.weight(1f))
+                }
+            }
+        }
+
+        // 3. Mode + Status Filters (matches browser!)
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("All", "Solo", "Duo", "Squad").forEach { m ->
+                        FilterChipPill(m, modeFilter == m) { modeFilter = m }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("All", "Live", "Upcoming", "Completed").forEach { s ->
+                        FilterChipPill(s, statusFilter == s) { statusFilter = s }
                     }
                 }
             }
         }
-        items(list, key = { it.id }) { t ->
-            TournamentCard(t, user.id, state.lang, showRoom = false) { vm.joinTournament(t.id) }
+
+        // 4. Tournament Cards with Colored Map Header Banners
+        if (list.isEmpty()) {
+            item {
+                GlassCard { Text("No tournaments match your filter.", color = MoonColors.TextMuted, fontSize = 12.sp) }
+            }
+        } else {
+            items(list, key = { it.id }) { t ->
+                TournamentCard(
+                    t = t,
+                    userId = user.id,
+                    lang = state.lang,
+                    showRoom = false,
+                    onJoin = { vm.joinTournament(t.id) },
+                    onDetails = { detailsTourney = t }
+                )
+            }
         }
+    }
+
+    if (showDepositQuick) {
+        DepositDialog(state, onDismiss = { showDepositQuick = false }) { method, amt, ref ->
+            vm.requestDeposit(method, amt, ref)
+            showDepositQuick = false
+        }
+    }
+
+    detailsTourney?.let { t ->
+        AlertDialog(
+            onDismissRequest = { detailsTourney = null },
+            containerColor = MoonColors.GlassStrong,
+            title = { Text(t.title, color = Color.White, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        StatusPill(t.status)
+                        StatusPill(t.map)
+                        StatusPill(t.mode)
+                    }
+                    Text("Prize Pool: ₹${t.prizePool.toInt()}  •  Per Kill: ₹${t.perKill.toInt()}", color = MoonColors.Gold, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Entry: ${if (t.entryFee <= 0) "FREE" else "₹${t.entryFee.toInt()}"}  •  Slots: ${t.joinedUsers.size}/${t.maxSlots}", color = Color.White, fontSize = 12.sp)
+                    Text("Schedule: ${t.startTime.take(16).replace("T", " ")}", color = MoonColors.TextMuted, fontSize = 11.5.sp)
+                    Text(t.rules.ifBlank { "Standard fair-play Free Fire custom room rules apply." }, color = MoonColors.TextSoft, fontSize = 11.5.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { detailsTourney = null }) { Text("Close", color = MoonColors.Cyan) }
+            }
+        )
+    }
+}
+
+@Composable
+private fun HeroStatBox(value: String, label: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.Black.copy(0.45f))
+            .border(1.dp, Color.White.copy(0.09f), RoundedCornerShape(12.dp))
+            .padding(vertical = 10.dp, horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(value, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+        Text(label, color = MoonColors.TextMuted, fontSize = 10.sp)
+    }
+}
+
+@Composable
+private fun FilterChipPill(label: String, active: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(if (active) Color.White.copy(0.16f) else Color.White.copy(0.04f))
+            .border(1.dp, if (active) Color.White.copy(0.28f) else Color.White.copy(0.10f), RoundedCornerShape(999.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 13.dp, vertical = 6.dp)
+    ) {
+        Text(label, color = if (active) Color.White else MoonColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -64,9 +247,10 @@ fun HomeScreen(vm: MoonViewModel, state: UiState) {
 fun MyMatchesScreen(vm: MoonViewModel, state: UiState) {
     val user = state.currentUser ?: return
     val joined = state.db.tournaments.filter { it.joinedUsers.contains(user.id) }
+    var detailsTourney by remember { mutableStateOf<Tournament?>(null) }
 
     LazyColumn(
-        contentPadding = PaddingValues(14.dp),
+        contentPadding = PaddingValues(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (joined.isEmpty()) {
@@ -77,9 +261,26 @@ fun MyMatchesScreen(vm: MoonViewModel, state: UiState) {
             }
         } else {
             items(joined, key = { it.id }) { t ->
-                TournamentCard(t, user.id, state.lang, showRoom = true) {}
+                TournamentCard(
+                    t = t,
+                    userId = user.id,
+                    lang = state.lang,
+                    showRoom = true,
+                    onJoin = {},
+                    onDetails = { detailsTourney = t }
+                )
             }
         }
+    }
+
+    detailsTourney?.let { t ->
+        AlertDialog(
+            onDismissRequest = { detailsTourney = null },
+            containerColor = MoonColors.GlassStrong,
+            title = { Text(t.title, color = Color.White, fontWeight = FontWeight.Bold) },
+            text = { Text(t.rules.ifBlank { "Standard fair-play Free Fire rules apply." }, color = MoonColors.TextSoft, fontSize = 12.sp) },
+            confirmButton = { TextButton(onClick = { detailsTourney = null }) { Text("Close", color = MoonColors.Cyan) } }
+        )
     }
 }
 
@@ -89,21 +290,43 @@ private fun TournamentCard(
     userId: String,
     lang: String,
     showRoom: Boolean,
-    onJoin: () -> Unit
+    onJoin: () -> Unit,
+    onDetails: () -> Unit
 ) {
     val clipboard = LocalClipboardManager.current
     val isJoined = t.joinedUsers.contains(userId)
     val isFull = t.joinedUsers.size >= t.maxSlots
+    val left = (t.maxSlots - t.joinedUsers.size).coerceAtLeast(0)
     val progress = (t.joinedUsers.size.toFloat() / t.maxSlots.coerceAtLeast(1)).coerceIn(0f, 1f)
 
-    GlassCard {
+    // Exact colored map header banners from browser v1.0.1
+    val bannerTint = when (t.map) {
+        "Purgatory" -> Color(0xFF8B5CF6).copy(alpha = 0.24f)
+        "Kalahari" -> Color(0xFFF59E0B).copy(alpha = 0.22f)
+        "Alpine" -> Color(0xFF0EA5E9).copy(alpha = 0.24f)
+        "Nexterra" -> Color(0xFF10B981).copy(alpha = 0.22f)
+        else -> Color(0xFF38BDF8).copy(alpha = 0.18f) // Bermuda
+    }
+
+    val shape = RoundedCornerShape(18.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Color(0xFF121626).copy(alpha = 0.62f))
+            .border(1.dp, Color.White.copy(0.11f), shape)
+    ) {
+        // Colored Map Header Banner
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Brush.linearGradient(listOf(bannerTint, Color(0xFF0F172A).copy(alpha = 0.45f))))
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     StatusPill(t.status)
                     StatusPill(t.mode)
                     if (isJoined) StatusPill("joined")
@@ -114,79 +337,109 @@ private fun TournamentCard(
             }
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(MoonColors.Gold.copy(0.16f))
-                    .border(1.dp, MoonColors.Gold.copy(0.45f), RoundedCornerShape(10.dp))
-                    .padding(horizontal = 10.dp, vertical = 5.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(MoonColors.Gold.copy(0.14f))
+                    .border(1.dp, MoonColors.Gold.copy(0.38f), RoundedCornerShape(999.dp))
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
             ) {
                 Text(
                     if (t.entryFee <= 0.0) I18n.t(lang, "free") else "₹${t.entryFee.toInt()}",
-                    color = MoonColors.Gold,
+                    color = Color(0xFFFDE68A),
                     fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp
+                    fontSize = 11.5.sp
                 )
             }
         }
 
-        Spacer(Modifier.height(10.dp))
+        // Hairline divider between banner & body
+        HorizontalDivider(color = Color.White.copy(0.09f), thickness = 1.dp)
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
-                .background(Color.Black.copy(0.42f))
-                .padding(vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly
-        ) {
-            StatMini(I18n.t(lang, "prizePool"), "₹${t.prizePool.toInt()}", MoonColors.Gold)
-            StatMini(I18n.t(lang, "perKill"), "₹${t.perKill.toInt()}", Color.White)
-            StatMini("Slots", "${t.joinedUsers.size}/${t.maxSlots}", MoonColors.Cyan)
-        }
+        // Card Body
+        Column(modifier = Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(Color.Black.copy(0.42f))
+                    .border(1.dp, Color.White.copy(0.08f), RoundedCornerShape(11.dp))
+                    .padding(vertical = 9.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                StatMini("PRIZE POOL", "₹${t.prizePool.toInt()}", Color(0xFFFDE68A))
+                StatMini("PER KILL", "₹${t.perKill.toInt()}", Color.White)
+                StatMini("ENTRY", if (t.entryFee <= 0.0) "FREE" else "₹${t.entryFee.toInt()}", Color.White)
+            }
 
-        Spacer(Modifier.height(8.dp))
-        LinearProgressIndicator(
-            progress = { progress },
-            modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(999.dp)),
-            color = MoonColors.Cyan,
-            trackColor = Color.White.copy(0.1f)
-        )
-
-        if (showRoom && isJoined) {
-            Spacer(Modifier.height(10.dp))
-            GlassCard(borderColor = MoonColors.Emerald.copy(0.45f), padding = 10.dp) {
-                if (t.roomId.isNotBlank()) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("${I18n.t(lang, "roomId")}: ${t.roomId}", color = MoonColors.Emerald, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        Text("COPY", color = MoonColors.Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable {
-                            clipboard.setText(AnnotatedString(t.roomId))
-                        })
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("${I18n.t(lang, "password")}: ${t.roomPass}", color = MoonColors.Emerald, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        Text("COPY", color = MoonColors.Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable {
-                            clipboard.setText(AnnotatedString(t.roomPass))
-                        })
-                    }
-                } else {
-                    Text("Room ID & Password coming soon.", color = MoonColors.TextMuted, fontSize = 11.sp)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(5.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(Color.White.copy(0.10f))
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .fillMaxWidth(progress.coerceAtLeast(0.02f))
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(Brush.horizontalGradient(listOf(Color(0xFF38BDF8), Color(0xFF818CF8))))
+                    )
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("${t.joinedUsers.size}/${t.maxSlots} Slots", color = MoonColors.TextMuted, fontSize = 10.sp)
+                    Text("$left left", color = MoonColors.TextMuted, fontSize = 10.sp)
                 }
             }
-        }
 
-        if (!showRoom) {
-            Spacer(Modifier.height(10.dp))
-            GlowButton(
-                text = when {
-                    isJoined -> "✓ ${I18n.t(lang, "joined")}"
-                    t.status == "completed" -> "COMPLETED"
-                    isFull -> I18n.t(lang, "full")
-                    else -> I18n.t(lang, "joinNow")
-                },
-                enabled = !isJoined && !isFull && t.status != "completed",
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onJoin
-            )
+            if (showRoom && isJoined) {
+                GlassCard(borderColor = MoonColors.Emerald.copy(0.38f), padding = 10.dp) {
+                    if (t.roomId.isNotBlank()) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("${I18n.t(lang, "roomId")}: ${t.roomId}", color = MoonColors.Emerald, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text("COPY", color = MoonColors.Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable {
+                                clipboard.setText(AnnotatedString(t.roomId))
+                            })
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("${I18n.t(lang, "password")}: ${t.roomPass}", color = MoonColors.Emerald, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text("COPY", color = MoonColors.Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable {
+                                clipboard.setText(AnnotatedString(t.roomPass))
+                            })
+                        }
+                    } else {
+                        Text("Room ID & Password coming soon.", color = MoonColors.TextMuted, fontSize = 11.sp)
+                    }
+                }
+            }
+
+            // 2-Button Footer: Join Now + Details (exact browser v1.0.1!)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                GlowButton(
+                    text = when {
+                        isJoined -> "✓ ${I18n.t(lang, "joined")}"
+                        t.status == "completed" -> "Completed"
+                        isFull -> I18n.t(lang, "full")
+                        else -> I18n.t(lang, "joinNow")
+                    },
+                    enabled = !isJoined && !isFull && t.status != "completed",
+                    modifier = Modifier.weight(1f).height(38.dp),
+                    onClick = onJoin
+                )
+                Box(
+                    modifier = Modifier
+                        .height(38.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color.White.copy(0.06f))
+                        .border(1.dp, Color.White.copy(0.16f), RoundedCornerShape(10.dp))
+                        .clickable(onClick = onDetails)
+                        .padding(horizontal = 14.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("Details", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
         }
     }
 }
