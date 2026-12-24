@@ -52,23 +52,72 @@ jobs:
           print('AndroidManifest updated!')
           "
 
-      - name: Set Moon Tournament app icon
+      - name: Set Moon Tournament app icon (adaptive + legacy)
         run: |
-          python3 -c "
-          from PIL import Image
+          python3 -m pip install --quiet pillow || python3 -m pip install --break-system-packages --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
           import os
-          img = Image.open('assets/logo.jpg').convert('RGBA')
-          sizes = {'mipmap-mdpi': 48, 'mipmap-hdpi': 72, 'mipmap-xhdpi': 96, 'mipmap-xxhdpi': 144, 'mipmap-xxxhdpi': 192}
-          for folder, sz in sizes.items():
-              d = os.path.join('android', 'app', 'src', 'main', 'res', folder)
-              if os.path.isdir(d):
-                  resized = img.resize((sz, sz), Image.LANCZOS)
-                  for name in ('ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png'):
-                      p = os.path.join(d, name)
-                      if os.path.exists(p):
-                          resized.save(p)
-          print('Icons updated!')
-          " || echo "Icon step skipped, using default icon"
+
+          logo = Image.open('assets/logo.jpg').convert('RGBA')
+          # Dark navy edge color from logo background for seamless adaptive icon
+          bg_color = (5, 11, 24, 255)
+
+          res_dir = os.path.join('android', 'app', 'src', 'main', 'res')
+
+          # Legacy square + round icons
+          legacy_sizes = {'mipmap-mdpi': 48, 'mipmap-hdpi': 72, 'mipmap-xhdpi': 96, 'mipmap-xxhdpi': 144, 'mipmap-xxxhdpi': 192}
+          for folder, sz in legacy_sizes.items():
+              d = os.path.join(res_dir, folder)
+              os.makedirs(d, exist_ok=True)
+              sq = logo.resize((sz, sz), Image.LANCZOS)
+              sq.save(os.path.join(d, 'ic_launcher.png'))
+
+              mask = Image.new('L', (sz, sz), 0)
+              ImageDraw.Draw(mask).ellipse((0, 0, sz - 1, sz - 1), fill=255)
+              rnd = Image.new('RGBA', (sz, sz), (0, 0, 0, 0))
+              rnd.paste(sq, (0, 0), mask)
+              rnd.save(os.path.join(d, 'ic_launcher_round.png'))
+
+          # Adaptive foreground icons (108dp canvas with logo centered at ~72% so nothing crops)
+          fg_sizes = {'mipmap-mdpi': 108, 'mipmap-hdpi': 162, 'mipmap-xhdpi': 216, 'mipmap-xxhdpi': 324, 'mipmap-xxxhdpi': 432}
+          for folder, sz in fg_sizes.items():
+              d = os.path.join(res_dir, folder)
+              os.makedirs(d, exist_ok=True)
+              canvas = Image.new('RGBA', (sz, sz), bg_color)
+              inner = int(sz * 0.78)
+              resized = logo.resize((inner, inner), Image.LANCZOS)
+              offset = (sz - inner) // 2
+              canvas.paste(resized, (offset, offset), resized)
+              canvas.save(os.path.join(d, 'ic_launcher_foreground.png'))
+
+          # Replace Capacitor's default blue background color with matching dark navy
+          values_dir = os.path.join(res_dir, 'values')
+          os.makedirs(values_dir, exist_ok=True)
+          with open(os.path.join(values_dir, 'ic_launcher_background.xml'), 'w') as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#050B18</color>\n</resources>\n')
+
+          # Point adaptive XML directly to our PNG foreground & dark navy background
+          anydpi = os.path.join(res_dir, 'mipmap-anydpi-v26')
+          os.makedirs(anydpi, exist_ok=True)
+          adaptive_xml = '''<?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          '''
+          for fname in ('ic_launcher.xml', 'ic_launcher_round.xml'):
+              with open(os.path.join(anydpi, fname), 'w') as f:
+                  f.write(adaptive_xml.strip() + '\n')
+
+          # Remove default Capacitor vector foreground/background if present so PNGs always win
+          for old in ('drawable/ic_launcher_background.xml', 'drawable-v24/ic_launcher_foreground.xml'):
+              p = os.path.join(res_dir, old)
+              if os.path.exists(p):
+                  os.remove(p)
+
+          print("SUCCESS: Moon Tournament adaptive + legacy icons generated!")
+          PY
 
       - name: Build Debug APK with Gradle
         run: |
