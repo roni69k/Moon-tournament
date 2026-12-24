@@ -164,10 +164,6 @@
 
     container.innerHTML = `
       <div class="panel-card table-wrap">
-        <div class="panel-header-row" style="margin-bottom:10px;">
-          <span class="muted small">${list.length} Tournaments</span>
-          <button type="button" class="btn btn-sm btn-danger" id="admin-delete-all-t">Delete All Tournaments</button>
-        </div>
         <table class="data-table">
           <thead>
             <tr>
@@ -249,10 +245,6 @@
 
     container.innerHTML = `
       <div class="panel-card table-wrap">
-        <div class="panel-header-row" style="margin-bottom:10px;">
-          <span class="muted small">${list.length} Tournaments</span>
-          <button type="button" class="btn btn-sm btn-danger" id="admin-delete-all-t">Delete All Tournaments</button>
-        </div>
         <table class="data-table">
           <thead>
             <tr>
@@ -317,10 +309,6 @@
     const users = window.MoonDB.getUsers();
     container.innerHTML = `
       <div class="panel-card table-wrap">
-        <div class="panel-header-row" style="margin-bottom:10px;">
-          <span class="muted small">${list.length} Tournaments</span>
-          <button type="button" class="btn btn-sm btn-danger" id="admin-delete-all-t">Delete All Tournaments</button>
-        </div>
         <table class="data-table">
           <thead>
             <tr>
