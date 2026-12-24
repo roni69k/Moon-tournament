@@ -479,7 +479,7 @@
           <h4 class="rules-heading">GitHub Self-Updater</h4>
           <div class="update-row">
             <div class="update-row-meta">
-              <span class="small muted">Version: <strong class="measured" data-app-version>v3.3.0</strong></span>
+              <span class="small muted">Version: <strong class="measured" data-app-version>v3.4.0</strong></span>
               <span class="small muted" data-update-status>Not checked yet</span>
             </div>
             <div class="action-group">

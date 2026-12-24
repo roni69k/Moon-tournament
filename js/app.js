@@ -18,6 +18,13 @@
     return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
   }
 
+  function fmtInrDusk(val) {
+    const n = Number(val || 0);
+    const fixed = n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const [whole, frac] = fixed.split('.');
+    return `₹${whole}<span class="cents">.${frac}</span>`;
+  }
+
   function cap(str) {
     const s = String(str ?? '');
     return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
@@ -304,9 +311,9 @@
     const user = window.MoonDB.getCurrentUser();
     if (!user) return;
     const total = Number(user.depositBalance || 0) + Number(user.winningBalance || 0);
-    document.getElementById('wallet-total').textContent = fmtInr(total, 2);
-    document.getElementById('wallet-deposit').textContent = fmtInr(user.depositBalance, 2);
-    document.getElementById('wallet-winning').textContent = fmtInr(user.winningBalance, 2);
+    document.getElementById('wallet-total').innerHTML = fmtInrDusk(total);
+    document.getElementById('wallet-deposit').innerHTML = fmtInrDusk(user.depositBalance);
+    document.getElementById('wallet-winning').innerHTML = fmtInrDusk(user.winningBalance);
     document.getElementById('header-balance').textContent = fmtInr(total, 0);
 
     const txs = window.MoonDB.getUserTransactions(user.id);

@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0B0F17" />
+  <meta name="theme-color" content="#101219" />
   <meta name="description"
     content="Moon Tournament: daily Free Fire Solo, Duo, and Squad custom rooms with instant Room ID delivery and fast payouts." />
   <title>Moon Tournament</title>
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Host+Grotesk:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&family=Wix+Madefor+Display:wght@400;500;600&family=Wix+Madefor+Text:wght@400;500;600&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -222,22 +222,22 @@
             <div class="hero-actions">
               <button type="button" class="btn btn-primary" id="hero-deposit-btn" data-i18n="depositFunds">Add
                 Money</button>
-              <button type="button" class="btn btn-ghost" id="hero-matches-btn" data-i18n="viewMyMatches">My
+              <button type="button" class="btn hero-ghost-btn" id="hero-matches-btn" data-i18n="viewMyMatches">My
                 Matches</button>
             </div>
           </div>
           <div class="hero-stats">
             <div class="hero-stat-box">
-              <strong id="stat-live-count">0</strong>
               <span data-i18n="liveNow">Live</span>
+              <strong id="stat-live-count" class="apricot-txt">0</strong>
             </div>
             <div class="hero-stat-box">
-              <strong id="stat-upcoming-count">0</strong>
               <span data-i18n="upcoming">Upcoming</span>
+              <strong id="stat-upcoming-count">0</strong>
             </div>
             <div class="hero-stat-box">
-              <strong id="stat-prize-total">₹0</strong>
               <span data-i18n="totalPrize">Prize Pool</span>
+              <strong id="stat-prize-total" class="apricot-txt">₹0</strong>
             </div>
           </div>
         </div>
@@ -402,7 +402,7 @@
             <h3 class="panel-title">App Updates</h3>
             <div class="update-row">
               <div class="update-row-meta">
-                <span class="small muted">Installed: <strong class="measured" data-app-version>v3.3.0</strong></span>
+                <span class="small muted">Installed: <strong class="measured" data-app-version>v3.4.0</strong></span>
                 <span class="small muted" data-update-status>Not checked yet</span>
               </div>
               <div class="action-group">
@@ -712,11 +712,11 @@
         <div class="update-version-pair">
           <div>
             <small>Installed</small>
-            <strong class="measured" id="um-current-ver">v3.3.0</strong>
+            <strong class="measured" id="um-current-ver">v3.4.0</strong>
           </div>
           <div>
             <small>Latest</small>
-            <strong class="measured gold-txt" id="um-new-ver">v3.3.0</strong>
+            <strong class="measured gold-txt" id="um-new-ver">v3.4.0</strong>
           </div>
           <div>
             <small>Package</small>
