@@ -1,0 +1,9 @@
+{
+  "appId": "com.moontournament.app",
+  "appName": "Moon Tournament",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
