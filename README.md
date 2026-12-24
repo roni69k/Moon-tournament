@@ -21,3 +21,4 @@ Free Fire Esports tournament web app with a Transparent Glow AMOLED Liquid Glass
   Use `render.yaml` and set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_CHAT_ID`, and `FIREBASE_DB_URL` as environment variables.
 
 > Never commit `backend/.env` — it is ignored by `.gitignore`.
+
