@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: moon-tournament-telegram-bot
+    runtime: node
+    plan: free
+    buildCommand: echo "No build step needed"
+    startCommand: node backend/telegram-bot.js
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_ADMIN_CHAT_ID
+        sync: false
+      - key: FIREBASE_DB_URL
+        value: https://moon-tournament-default-rtdb.asia-southeast1.firebasedatabase.app
+

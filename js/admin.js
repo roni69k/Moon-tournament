@@ -1,0 +1,560 @@
+(function () {
+  let activeTab = 'tournaments';
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatDate(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    return d.toLocaleString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  function userNameById(id) {
+    const u = window.MoonDB.getUsers().find((x) => x.id === id);
+    return u ? `${u.name} (${u.username})` : id;
+  }
+
+  function openTourneyModal(tourney) {
+    const modal = document.getElementById('admin-tourney-modal');
+    const titleEl = document.getElementById('atm-title');
+    titleEl.textContent = tourney ? 'Edit Tournament' : window.MoonI18n.t('createTournament');
+
+    document.getElementById('at-id').value = tourney ? tourney.id : '';
+    document.getElementById('at-title').value = tourney ? tourney.title : '';
+    document.getElementById('at-map').value = tourney ? tourney.map : 'Bermuda';
+    document.getElementById('at-mode').value = tourney ? tourney.mode : 'Solo';
+    document.getElementById('at-status').value = tourney ? tourney.status : 'upcoming';
+    document.getElementById('at-slots').value = tourney ? tourney.maxSlots : 48;
+    document.getElementById('at-entry').value = tourney ? tourney.entryFee : 20;
+    document.getElementById('at-prize').value = tourney ? tourney.prizePool : 1000;
+    document.getElementById('at-perkill').value = tourney ? tourney.perKill : 15;
+    document.getElementById('at-roomid').value = tourney ? (tourney.roomId || '') : '';
+    document.getElementById('at-roompass').value = tourney ? (tourney.roomPass || '') : '';
+    document.getElementById('at-rules').value = tourney ? (tourney.rules || '') : '';
+
+    if (tourney && tourney.startTime) {
+      document.getElementById('at-time').value = tourney.startTime.slice(0, 16);
+    } else {
+      const d = new Date(Date.now() + 2 * 3600 * 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+      document.getElementById('at-time').value =
+        `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    modal.classList.remove('hidden');
+  }
+
+  function renderStats() {
+    const users = window.MoonDB.getUsers();
+    const tourneys = window.MoonDB.getTournaments();
+    const txs = window.MoonDB.getAllTransactions();
+
+    const pendingDep = txs.filter((t) => t.type === 'deposit' && t.status === 'pending').length;
+    const pendingWd = txs.filter((t) => t.type === 'withdraw' && t.status === 'pending').length;
+    const liveCount = tourneys.filter((t) => t.status === 'live').length;
+    const totalPrize = tourneys.reduce((s, t) => s + Number(t.prizePool || 0), 0);
+
+    document.getElementById('admin-stats-grid').innerHTML = `
+      <div class="admin-stat"><small>Total Users</small><strong>${users.length}</strong></div>
+      <div class="admin-stat"><small>Tournaments</small><strong>${tourneys.length}</strong></div>
+      <div class="admin-stat"><small>Live Matches</small><strong>${liveCount}</strong></div>
+      <div class="admin-stat ${pendingDep ? 'warn' : ''}"><small>Pending Deposits</small><strong>${pendingDep}</strong></div>
+      <div class="admin-stat ${pendingWd ? 'warn' : ''}"><small>Pending Withdrawals</small><strong>${pendingWd}</strong></div>
+      <div class="admin-stat"><small>Total Prize Pool</small><strong>₹${totalPrize.toLocaleString('en-IN')}</strong></div>
+    `;
+  }
+
+  function renderTournamentsTab(container) {
+    const list = window.MoonDB.getTournaments();
+    if (!list.length) {
+      container.innerHTML = `<div class="empty-state">No tournaments yet. Click "+ Create Tournament" to add one.</div>`;
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="panel-card table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tournament</th>
+              <th>Map / Mode</th>
+              <th>Entry / Prize</th>
+              <th>Slots</th>
+              <th>Room ID / Pass</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.map((t) => `
+              <tr>
+                <td>
+                  <strong>${esc(t.title)}</strong>
+                  <div class="muted small">${formatDate(t.startTime)}</div>
+                </td>
+                <td>${esc(t.map)} • ${esc(t.mode)}</td>
+                <td>₹${t.entryFee} / <span style="color:#FDE68A">₹${t.prizePool}</span></td>
+                <td>${t.joinedUsers.length}/${t.maxSlots}</td>
+                <td>
+                  ${t.roomId ? `<code>${esc(t.roomId)}</code> / <code>${esc(t.roomPass)}</code>` : '<span class="muted small">Not set</span>'}
+                </td>
+                <td><span class="badge badge-${esc(t.status)}">${esc(t.status)}</span></td>
+                <td>
+                  <div class="action-group">
+                    <button type="button" class="btn btn-sm btn-ghost" data-edit-t="${esc(t.id)}">Edit</button>
+                    <button type="button" class="btn btn-sm btn-danger" data-del-t="${esc(t.id)}">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-edit-t]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const found = window.MoonDB.getTournaments().find((x) => x.id === btn.getAttribute('data-edit-t'));
+        if (found) openTourneyModal(found);
+      });
+    });
+    container.querySelectorAll('[data-del-t]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!confirm('Delete this tournament?')) return;
+        window.MoonDB.deleteTournament(btn.getAttribute('data-del-t'));
+        window.MoonApp.toast('Tournament deleted.', 'info');
+        render();
+        window.MoonApp.refreshAll();
+      });
+    });
+  }
+
+  function renderDepositsTab(container) {
+    const deposits = window.MoonDB.getAllTransactions().filter((t) => t.type === 'deposit');
+    if (!deposits.length) {
+      container.innerHTML = `<div class="empty-state">No deposit requests yet.</div>`;
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="panel-card table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Method</th>
+              <th>Amount</th>
+              <th>UTR / TX Hash</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${deposits.map((tx) => `
+              <tr>
+                <td>
+                  <strong>${esc(userNameById(tx.userId))}</strong>
+                  <div class="muted small">${formatDate(tx.createdAt)}</div>
+                </td>
+                <td>${esc(tx.method.toUpperCase())}</td>
+                <td><strong>₹${Number(tx.amount).toFixed(2)}</strong></td>
+                <td><code>${esc(tx.ref || '-')}</code></td>
+                <td><span class="badge badge-${esc(tx.status)}">${esc(tx.status)}</span></td>
+                <td>
+                  ${tx.status === 'pending' ? `
+                    <div class="action-group">
+                      <button type="button" class="btn btn-sm btn-success" data-dep-approve="${esc(tx.id)}">Approve</button>
+                      <button type="button" class="btn btn-sm btn-danger" data-dep-reject="${esc(tx.id)}">Reject</button>
+                    </div>
+                  ` : '<span class="muted small">Processed</span>'}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-dep-approve]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.MoonDB.processDeposit(btn.getAttribute('data-dep-approve'), true);
+        window.MoonApp.toast('Deposit approved & balance credited!', 'success');
+        render();
+        window.MoonApp.refreshAll();
+      });
+    });
+    container.querySelectorAll('[data-dep-reject]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.MoonDB.processDeposit(btn.getAttribute('data-dep-reject'), false);
+        window.MoonApp.toast('Deposit rejected.', 'info');
+        render();
+        window.MoonApp.refreshAll();
+      });
+    });
+  }
+
+  function renderWithdrawDetails(tx) {
+    const d = tx.details || {};
+    if (tx.method === 'upi') {
+      return `<div><strong>UPI:</strong> <code>${esc(d.upiId || '-')}</code></div><div class="muted small">${esc(d.name || '')}</div>`;
+    }
+    if (tx.method === 'redeem') {
+      return `<div><strong>Google Play Code</strong></div><div class="muted small">Send to: ${esc(d.contact || '-')}</div>${tx.redeemCode ? `<span class="tx-code-pill">${esc(tx.redeemCode)}</span>` : ''}`;
+    }
+    if (tx.method === 'bank') {
+      return `<div><strong>${esc(d.bankName || 'Bank')}</strong> • ${esc(d.holder || '')}</div><div class="muted small">A/C: ${esc(d.account || '-')} | IFSC: ${esc(d.ifsc || '-')}</div>`;
+    }
+    if (tx.method === 'usdt') {
+      return `<div><strong>TRC20:</strong> <code>${esc(d.address || '-')}</code></div><div class="muted small">2% fee: ₹${Number(tx.fee || 0).toFixed(2)} | Net: ₹${Number(tx.netAmount || 0).toFixed(2)} (~${tx.estUsdt || 0} USDT)</div>`;
+    }
+    return '-';
+  }
+
+  function renderWithdrawalsTab(container) {
+    const wds = window.MoonDB.getAllTransactions().filter((t) => t.type === 'withdraw');
+    if (!wds.length) {
+      container.innerHTML = `<div class="empty-state">No withdrawal requests yet.</div>`;
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="panel-card table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Method & Details</th>
+              <th>Amount / Net</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${wds.map((tx) => `
+              <tr>
+                <td>
+                  <strong>${esc(userNameById(tx.userId))}</strong>
+                  <div class="muted small">${formatDate(tx.createdAt)}</div>
+                </td>
+                <td>${renderWithdrawDetails(tx)}</td>
+                <td>
+                  <strong>₹${Number(tx.amount).toFixed(2)}</strong>
+                  ${tx.fee > 0 ? `<div class="small" style="color:#FDA4AF">-₹${Number(tx.fee).toFixed(2)} (2%)</div><div class="small" style="color:#6EE7B7">Pay: ₹${Number(tx.netAmount).toFixed(2)}</div>` : `<div class="muted small">0% fee</div>`}
+                </td>
+                <td><span class="badge badge-${esc(tx.status)}">${esc(tx.status)}</span></td>
+                <td>
+                  ${tx.status === 'pending' ? `
+                    <div class="action-group">
+                      ${tx.method === 'redeem' ? `<input type="text" class="inline-input" id="wd-code-${esc(tx.id)}" placeholder="Paste Redeem Code" />` : ''}
+                      <button type="button" class="btn btn-sm btn-success" data-wd-approve="${esc(tx.id)}">Approve</button>
+                      <button type="button" class="btn btn-sm btn-danger" data-wd-reject="${esc(tx.id)}">Reject & Refund</button>
+                    </div>
+                  ` : '<span class="muted small">Processed</span>'}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-wd-approve]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-wd-approve');
+        const codeInput = document.getElementById(`wd-code-${id}`);
+        const extra = codeInput ? codeInput.value.trim() : '';
+        window.MoonDB.processWithdraw(id, true, extra);
+        window.MoonApp.toast('Withdrawal marked approved!', 'success');
+        render();
+        window.MoonApp.refreshAll();
+      });
+    });
+    container.querySelectorAll('[data-wd-reject]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.MoonDB.processWithdraw(btn.getAttribute('data-wd-reject'), false);
+        window.MoonApp.toast('Withdrawal rejected & refunded to user winning balance.', 'info');
+        render();
+        window.MoonApp.refreshAll();
+      });
+    });
+  }
+
+  function renderUsersTab(container) {
+    const users = window.MoonDB.getUsers();
+    container.innerHTML = `
+      <div class="panel-card table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Player</th>
+              <th>Phone / User</th>
+              <th>FF UID</th>
+              <th>Deposit Bal</th>
+              <th>Winning Bal</th>
+              <th>Quick Adjust</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${users.map((u) => `
+              <tr>
+                <td><strong>${esc(u.name)}</strong> <span class="badge ${u.role === 'admin' ? 'badge-pending' : 'badge-mode'}">${esc(u.role)}</span></td>
+                <td>${esc(u.username)}</td>
+                <td><code>${esc(u.ffUid)}</code></td>
+                <td>₹${Number(u.depositBalance).toFixed(2)}</td>
+                <td style="color:#6EE7B7">₹${Number(u.winningBalance).toFixed(2)}</td>
+                <td>
+                  <div class="action-group">
+                    <button type="button" class="btn btn-sm btn-success" data-add-win="${esc(u.id)}">+₹100 Win</button>
+                    <button type="button" class="btn btn-sm btn-ghost" data-add-dep="${esc(u.id)}">+₹100 Dep</button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-add-win]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.MoonDB.adjustUserBalance(btn.getAttribute('data-add-win'), 'winningBalance', 100);
+        window.MoonApp.toast('Added ₹100 to winning balance.', 'success');
+        render();
+        window.MoonApp.refreshAll();
+      });
+    });
+    container.querySelectorAll('[data-add-dep]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.MoonDB.adjustUserBalance(btn.getAttribute('data-add-dep'), 'depositBalance', 100);
+        window.MoonApp.toast('Added ₹100 to deposit balance.', 'success');
+        render();
+        window.MoonApp.refreshAll();
+      });
+    });
+  }
+
+  function renderSettingsTab(container) {
+    const s = window.MoonDB.getSettings();
+    const cloud = window.MoonDB.getCloudConfig();
+
+    container.innerHTML = `
+      <div class="profile-grid">
+        <div class="panel-card">
+          <h3 class="panel-title">Payment & App Settings</h3>
+          <form id="admin-settings-form" class="form-stack">
+            <div class="form-group">
+              <label>Deposit UPI ID</label>
+              <input type="text" id="set-upi" value="${esc(s.upiId)}" required />
+            </div>
+            <div class="form-group">
+              <label>Deposit USDT TRC20 Address</label>
+              <input type="text" id="set-usdt" value="${esc(s.usdtAddress)}" required />
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label>1 USDT = ₹ INR Rate</label>
+                <input type="number" step="0.1" id="set-rate" value="${esc(s.usdtRateInr)}" required />
+              </div>
+              <div class="form-group">
+                <label>USDT Withdrawal Fee (%)</label>
+                <input type="number" step="0.1" id="set-fee" value="${esc(s.usdtFeePercent)}" required />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label>Min Deposit (₹)</label>
+                <input type="number" id="set-mindep" value="${esc(s.minDeposit)}" required />
+              </div>
+              <div class="form-group">
+                <label>Min Withdrawal (₹)</label>
+                <input type="number" id="set-minwd" value="${esc(s.minWithdraw)}" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Announcement Banner</label>
+              <textarea id="set-announcement" rows="2">${esc(s.announcement)}</textarea>
+            </div>
+            <div class="divider"></div>
+            <div class="form-group">
+              <label>Telegram Bot Bridge URL</label>
+              <input type="url" id="set-tg-url" value="${esc(s.telegramBridgeUrl || 'http://127.0.0.1:4190')}" placeholder="http://127.0.0.1:4190" />
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+              <input type="checkbox" id="set-tg-enabled" style="width:auto;" ${s.telegramEnabled !== false ? 'checked' : ''} />
+              Forward Deposit & Withdrawal Requests to Telegram Bot
+            </label>
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h3 class="panel-title">Local DB & Free Online DB Sync</h3>
+          <p class="muted small" style="margin-bottom:12px;">
+            Currently using fast <strong>localStorage DB</strong>. Optionally connect a free <strong>Firebase Realtime Database</strong> URL to sync online across devices.
+          </p>
+          <form id="cloud-db-form" class="form-stack">
+            <div class="form-group">
+              <label>Firebase Realtime DB URL (free tier)</label>
+              <input type="url" id="cloud-url" value="${esc(cloud.firebaseUrl || '')}" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+              <input type="checkbox" id="cloud-enabled" style="width:auto;" ${cloud.enabled ? 'checked' : ''} />
+              Enable Online Cloud Sync
+            </label>
+            <div class="action-group">
+              <button type="submit" class="btn btn-primary btn-sm">Save Cloud Config</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="cloud-pull-btn">Pull Online Data</button>
+            </div>
+          </form>
+
+          <div class="divider"></div>
+          <h4 style="margin-bottom:10px;font-size:14px;">Backup & Reset</h4>
+          <div class="action-group">
+            <button type="button" class="btn btn-ghost btn-sm" id="export-db-btn">Export JSON</button>
+            <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+              Import JSON
+              <input type="file" id="import-db-input" accept=".json" style="display:none;" />
+            </label>
+            <button type="button" class="btn btn-danger btn-sm" id="reset-db-btn">Reset Demo Data</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('admin-settings-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      window.MoonDB.updateSettings({
+        upiId: document.getElementById('set-upi').value.trim(),
+        usdtAddress: document.getElementById('set-usdt').value.trim(),
+        usdtRateInr: Number(document.getElementById('set-rate').value) || 84,
+        usdtFeePercent: Number(document.getElementById('set-fee').value) || 2,
+        minDeposit: Number(document.getElementById('set-mindep').value) || 10,
+        minWithdraw: Number(document.getElementById('set-minwd').value) || 50,
+        announcement: document.getElementById('set-announcement').value.trim(),
+        telegramBridgeUrl: document.getElementById('set-tg-url').value.trim().replace(/\/+$/, ''),
+        telegramEnabled: document.getElementById('set-tg-enabled').checked
+      });
+      window.MoonApp.toast('Settings saved!', 'success');
+      window.MoonApp.refreshAll();
+    });
+
+    document.getElementById('cloud-db-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cfg = {
+        firebaseUrl: document.getElementById('cloud-url').value.trim(),
+        enabled: document.getElementById('cloud-enabled').checked
+      };
+      window.MoonDB.setCloudConfig(cfg);
+      if (cfg.enabled && cfg.firebaseUrl) window.MoonDB.syncPushToCloud();
+      window.MoonApp.updateDbBadge();
+      window.MoonApp.toast(cfg.enabled ? 'Cloud sync enabled!' : 'Using local DB only.', 'success');
+    });
+
+    document.getElementById('cloud-pull-btn').addEventListener('click', async () => {
+      const res = await window.MoonDB.syncPullFromCloud();
+      if (res.ok) {
+        window.MoonApp.toast('Synced data from online DB!', 'success');
+        render();
+        window.MoonApp.refreshAll();
+      } else {
+        window.MoonApp.toast(res.error || 'Could not pull data.', 'error');
+      }
+    });
+
+    document.getElementById('export-db-btn').addEventListener('click', () => {
+      const blob = new Blob([window.MoonDB.exportJson()], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'moon-tournament-backup.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById('import-db-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          window.MoonDB.importJson(reader.result);
+          window.MoonApp.toast('Backup imported successfully!', 'success');
+          render();
+          window.MoonApp.refreshAll();
+        } catch (err) {
+          window.MoonApp.toast(err.message, 'error');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('reset-db-btn').addEventListener('click', () => {
+      if (!confirm('Reset all local data back to default demo data?')) return;
+      window.MoonDB.resetDemo();
+      window.MoonApp.toast('Demo data restored.', 'info');
+      render();
+      window.MoonApp.refreshAll();
+    });
+  }
+
+  function render() {
+    renderStats();
+    const container = document.getElementById('admin-tab-content');
+    if (!container) return;
+    if (activeTab === 'tournaments') renderTournamentsTab(container);
+    else if (activeTab === 'deposits') renderDepositsTab(container);
+    else if (activeTab === 'withdrawals') renderWithdrawalsTab(container);
+    else if (activeTab === 'users') renderUsersTab(container);
+    else if (activeTab === 'settings') renderSettingsTab(container);
+  }
+
+  function init() {
+    document.getElementById('admin-new-tourney-btn').addEventListener('click', () => openTourneyModal(null));
+
+    document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.getAttribute('data-admin-tab');
+        document.querySelectorAll('[data-admin-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+        render();
+      });
+    });
+
+    document.getElementById('admin-tourney-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('at-id').value.trim();
+      window.MoonDB.saveTournament({
+        id: id || undefined,
+        title: document.getElementById('at-title').value.trim(),
+        map: document.getElementById('at-map').value,
+        mode: document.getElementById('at-mode').value,
+        status: document.getElementById('at-status').value,
+        maxSlots: Number(document.getElementById('at-slots').value) || 48,
+        entryFee: Number(document.getElementById('at-entry').value) || 0,
+        prizePool: Number(document.getElementById('at-prize').value) || 0,
+        perKill: Number(document.getElementById('at-perkill').value) || 0,
+        startTime: document.getElementById('at-time').value,
+        roomId: document.getElementById('at-roomid').value.trim(),
+        roomPass: document.getElementById('at-roompass').value.trim(),
+        rules: document.getElementById('at-rules').value.trim()
+      });
+      document.getElementById('admin-tourney-modal').classList.add('hidden');
+      window.MoonApp.toast(id ? 'Tournament updated!' : 'New tournament created!', 'success');
+      render();
+      window.MoonApp.refreshAll();
+    });
+  }
+
+  window.MoonAdmin = { init, render };
+})();
+

@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070B14" />
+  <title>Moon Tournament</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <link rel="apple-touch-icon" href="assets/logo.jpg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app-bg-glow"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- AUTH SCREEN (No Google Login) -->
+  <div id="auth-screen" class="auth-screen hidden">
+    <div class="auth-top-bar">
+      <div class="lang-switcher compact" data-lang-switcher></div>
+    </div>
+
+    <div class="auth-card">
+      <div class="brand-lockup center">
+        <div class="moon-orb logo-img-orb">
+          <img src="assets/logo.jpg" alt="Moon Tournament" class="auth-logo-img" />
+        </div>
+      </div>
+
+      <div class="auth-tabs auth-tabs-3">
+        <button class="auth-tab active" data-auth-tab="login" data-i18n="login">Login</button>
+        <button class="auth-tab" data-auth-tab="register" data-i18n="register">Sign Up</button>
+        <button class="auth-tab admin-tab-btn" data-auth-tab="admin" data-i18n="adminLogin">Admin Login</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form">
+        <div class="input-icon-wrap">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input type="text" id="login-username" required autocomplete="username" placeholder="Phone / Username" />
+        </div>
+        <div class="input-icon-wrap">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" id="login-password" required autocomplete="current-password" placeholder="Password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block auth-submit" data-i18n="login">Login</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form hidden">
+        <div class="input-icon-wrap">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input type="text" id="reg-name" required placeholder="Full Name" />
+        </div>
+        <div class="input-icon-wrap">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"/></svg>
+          <input type="text" id="reg-username" required placeholder="Phone / Username" />
+        </div>
+        <div class="input-icon-wrap">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <input type="text" id="reg-ffuid" required placeholder="Free Fire UID" />
+        </div>
+        <div class="input-icon-wrap">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" id="reg-password" required minlength="4" placeholder="Password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block auth-submit" data-i18n="register">Sign Up</button>
+      </form>
+
+      <!-- Admin Login Form -->
+      <form id="admin-login-form" class="auth-form hidden">
+        <div class="input-icon-wrap">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <input type="text" id="admin-login-username" required autocomplete="username" placeholder="Admin Username" />
+        </div>
+        <div class="input-icon-wrap">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" id="admin-login-password" required autocomplete="current-password" placeholder="Admin Password" />
+        </div>
+        <button type="submit" class="btn btn-gold btn-block auth-submit" data-i18n="adminLogin">Admin Login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="main-shell" class="main-shell hidden">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-left">
+        <img src="assets/logo.jpg" alt="Moon Tournament" class="header-logo-img" />
+        <div class="header-brand">
+          <span class="brand-name">MOON TOURNAMENT</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="lang-switcher" data-lang-switcher></div>
+        <button class="wallet-pill" id="header-wallet-btn" type="button" title="Wallet">
+          <span class="wallet-dot"></span>
+          <span id="header-balance">₹0</span>
+        </button>
+        <button class="icon-btn" id="logout-btn" type="button" title="Logout">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Desktop Sidebar Nav / Mobile Bottom Nav -->
+    <nav class="app-nav" id="app-nav">
+      <button class="nav-item active" data-view="home" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span data-i18n="navHome">Home</span>
+      </button>
+      <button class="nav-item" data-view="matches" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span data-i18n="navMatches">My Matches</span>
+      </button>
+      <button class="nav-item" data-view="wallet" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span data-i18n="navWallet">Wallet</span>
+      </button>
+      <button class="nav-item" data-view="profile" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span data-i18n="navProfile">Profile</span>
+      </button>
+      <button class="nav-item admin-nav hidden" id="nav-admin-btn" data-view="admin" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span data-i18n="navAdmin">Admin</span>
+      </button>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="main-content" id="main-content">
+      <!-- HOME VIEW -->
+      <section id="view-home" class="view active">
+        <div class="announcement-bar" id="announcement-bar">
+          <span class="pulse-dot"></span>
+          <span id="announcement-text">Welcome to Moon Tournament! Daily Free Fire Custom Rooms.</span>
+        </div>
+
+        <!-- Hero Banner -->
+        <div class="hero-banner">
+          <div class="hero-content">
+            <span class="hero-badge" data-i18n="heroBadge">FREE FIRE ESPORTS</span>
+            <h2 class="hero-title" data-i18n="heroTitle">Compete Under the Moon. Win Big Daily.</h2>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-gold" id="hero-deposit-btn" data-i18n="depositFunds">Add Money</button>
+              <button type="button" class="btn btn-ghost" id="hero-matches-btn" data-i18n="viewMyMatches">My Matches</button>
+            </div>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat-box">
+              <strong id="stat-live-count">0</strong>
+              <span data-i18n="liveNow">Live</span>
+            </div>
+            <div class="hero-stat-box">
+              <strong id="stat-upcoming-count">0</strong>
+              <span data-i18n="upcoming">Upcoming</span>
+            </div>
+            <div class="hero-stat-box">
+              <strong id="stat-prize-total">₹0</strong>
+              <span data-i18n="totalPrize">Prize Pool</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-bar">
+          <div class="filter-chips" id="mode-filters">
+            <button class="chip active" data-mode="all" data-i18n="filterAll">All</button>
+            <button class="chip" data-mode="Solo">Solo</button>
+            <button class="chip" data-mode="Duo">Duo</button>
+            <button class="chip" data-mode="Squad">Squad</button>
+          </div>
+          <div class="filter-chips" id="status-filters">
+            <button class="chip active" data-status="all" data-i18n="filterAll">All</button>
+            <button class="chip" data-status="live" data-i18n="statusLive">Live</button>
+            <button class="chip" data-status="upcoming" data-i18n="statusUpcoming">Upcoming</button>
+            <button class="chip" data-status="completed" data-i18n="statusCompleted">Completed</button>
+          </div>
+        </div>
+
+        <div id="tournaments-grid" class="tournaments-grid"></div>
+      </section>
+
+      <!-- MY MATCHES VIEW -->
+      <section id="view-matches" class="view">
+        <div class="section-header">
+          <h2 data-i18n="myMatchesTitle">My Joined Matches</h2>
+        </div>
+        <div id="my-matches-grid" class="tournaments-grid"></div>
+      </section>
+
+      <!-- WALLET VIEW -->
+      <section id="view-wallet" class="view">
+        <div class="section-header">
+          <h2 data-i18n="walletTitle">My Wallet</h2>
+        </div>
+
+        <div class="wallet-cards-grid">
+          <div class="balance-card total-card">
+            <span class="balance-label" data-i18n="totalBalance">Total Balance</span>
+            <h3 class="balance-amount" id="wallet-total">₹0.00</h3>
+            <div class="balance-actions">
+              <button type="button" class="btn btn-primary" id="open-deposit-btn" data-i18n="depositBtn">+ Deposit</button>
+              <button type="button" class="btn btn-gold" id="open-withdraw-btn" data-i18n="withdrawBtn">Withdraw</button>
+            </div>
+          </div>
+          <div class="balance-card">
+            <span class="balance-label" data-i18n="depositBalance">Deposit Balance</span>
+            <h3 class="balance-amount sm" id="wallet-deposit">₹0.00</h3>
+          </div>
+          <div class="balance-card winning-card">
+            <span class="balance-label" data-i18n="winningBalance">Winning Balance</span>
+            <h3 class="balance-amount sm" id="wallet-winning">₹0.00</h3>
+          </div>
+        </div>
+
+        <!-- Quick Withdraw Method Cards -->
+        <div class="panel-card">
+          <h3 class="panel-title" data-i18n="withdrawMethodsTitle">Available Withdrawal Methods</h3>
+          <div class="method-preview-grid">
+            <button type="button" class="method-preview" data-quick-withdraw="upi">
+              <span class="method-icon upi">UPI</span>
+              <div>
+                <strong data-i18n="methodUpi">UPI Transfer</strong>
+                <small data-i18n="zeroFee">0% Fee</small>
+              </div>
+            </button>
+            <button type="button" class="method-preview" data-quick-withdraw="redeem">
+              <span class="method-icon redeem">GP</span>
+              <div>
+                <strong data-i18n="methodRedeem">Google Play Redeem Code</strong>
+                <small data-i18n="zeroFee">0% Fee</small>
+              </div>
+            </button>
+            <button type="button" class="method-preview" data-quick-withdraw="bank">
+              <span class="method-icon bank">BNK</span>
+              <div>
+                <strong data-i18n="methodBank">Bank Transfer</strong>
+                <small data-i18n="zeroFee">0% Fee</small>
+              </div>
+            </button>
+            <button type="button" class="method-preview" data-quick-withdraw="usdt">
+              <span class="method-icon usdt">₮</span>
+              <div>
+                <strong data-i18n="methodUsdt">USDT TRC20</strong>
+                <small class="fee-tag" data-i18n="usdtFeeTag">2% Fee</small>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Transaction History -->
+        <div class="panel-card">
+          <div class="panel-header-row">
+            <h3 class="panel-title" data-i18n="txHistory">Transaction History</h3>
+          </div>
+          <div id="transactions-list" class="tx-list"></div>
+        </div>
+      </section>
+
+      <!-- PROFILE VIEW -->
+      <section id="view-profile" class="view">
+        <div class="section-header">
+          <h2 data-i18n="profileTitle">Player Profile</h2>
+        </div>
+
+        <div class="profile-grid">
+          <div class="panel-card">
+            <div class="profile-avatar-row">
+              <div class="avatar-circle" id="profile-avatar">P</div>
+              <div>
+                <h3 id="profile-name">Player</h3>
+                <p class="muted" id="profile-role-badge">Player Account</p>
+              </div>
+            </div>
+            <form id="profile-form" class="form-stack">
+              <div class="form-group">
+                <label data-i18n="fullName">Full Name</label>
+                <input type="text" id="prof-name" required />
+              </div>
+              <div class="form-group">
+                <label data-i18n="ffUid">Free Fire UID</label>
+                <input type="text" id="prof-ffuid" required />
+              </div>
+              <div class="form-group">
+                <label data-i18n="ffIgn">Free Fire In-Game Name (IGN)</label>
+                <input type="text" id="prof-ffign" placeholder="e.g. MOON×VIPER" />
+              </div>
+              <button type="submit" class="btn btn-primary" data-i18n="saveProfile">Save Changes</button>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <h3 class="panel-title" data-i18n="languageSetting">App Language</h3>
+            <div class="lang-cards" id="profile-lang-cards">
+              <button type="button" class="lang-card" data-set-lang="en">
+                <strong>English</strong>
+                <span>Default</span>
+              </button>
+              <button type="button" class="lang-card" data-set-lang="hi">
+                <strong>हिन्दी</strong>
+                <span>Hindi</span>
+              </button>
+              <button type="button" class="lang-card" data-set-lang="bn">
+                <strong>বাংলা</strong>
+                <span>Bengali</span>
+              </button>
+            </div>
+
+            <div class="divider"></div>
+            <h3 class="panel-title" data-i18n="appInfo">Rules & Support</h3>
+            <ul class="rules-list">
+              <li data-i18n="rule1">No hacks, scripts, or emulators allowed in mobile lobbies.</li>
+              <li data-i18n="rule2">Room ID & Password appear in My Matches 15 minutes before start.</li>
+              <li data-i18n="rule3">Withdrawals via UPI, Redeem Code & Bank have 0% fee.</li>
+              <li data-i18n="rule4">USDT TRC20 withdrawals include a 2% network/processing fee.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN PANEL VIEW -->
+      <section id="view-admin" class="view">
+        <div class="section-header admin-header">
+          <div>
+            <h2 data-i18n="adminTitle">Admin Control Panel</h2>
+          </div>
+          <button type="button" class="btn btn-primary" id="admin-new-tourney-btn" data-i18n="createTournament">+ Create Tournament</button>
+        </div>
+
+        <div class="admin-stats-grid" id="admin-stats-grid"></div>
+
+        <div class="admin-tabs" id="admin-tabs">
+          <button class="admin-tab active" data-admin-tab="tournaments" data-i18n="adminTabTournaments">Tournaments</button>
+          <button class="admin-tab" data-admin-tab="deposits" data-i18n="adminTabDeposits">Deposits</button>
+          <button class="admin-tab" data-admin-tab="withdrawals" data-i18n="adminTabWithdrawals">Withdrawals</button>
+          <button class="admin-tab" data-admin-tab="users" data-i18n="adminTabUsers">Users</button>
+          <button class="admin-tab" data-admin-tab="settings" data-i18n="adminTabSettings">Settings & DB</button>
+        </div>
+
+        <div id="admin-tab-content" class="admin-tab-content"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <!-- 1. Deposit Modal -->
+  <div id="deposit-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="deposit-modal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 data-i18n="depositTitle">Deposit Funds</h3>
+        <button type="button" class="modal-close" data-close-modal="deposit-modal">&times;</button>
+      </div>
+      <form id="deposit-form" class="modal-body">
+        <div class="method-toggle">
+          <button type="button" class="toggle-btn active" data-dep-method="upi">UPI</button>
+          <button type="button" class="toggle-btn" data-dep-method="usdt">USDT TRC20</button>
+        </div>
+
+        <div id="dep-upi-box" class="payment-info-box">
+          <div class="info-row">
+            <span data-i18n="payToUpi">Pay to UPI ID:</span>
+            <div class="copy-wrap">
+              <code id="cfg-upi-display">moontournament@upi</code>
+              <button type="button" class="btn-mini" id="copy-dep-upi" data-i18n="copy">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="dep-usdt-box" class="payment-info-box hidden">
+          <div class="info-row">
+            <span data-i18n="sendUsdtTo">Send USDT (TRC20) to:</span>
+            <div class="copy-wrap">
+              <code id="cfg-usdt-display">TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE</code>
+              <button type="button" class="btn-mini" id="copy-dep-usdt" data-i18n="copy">Copy</button>
+            </div>
+          </div>
+          <p class="small muted" id="dep-usdt-rate-hint">1 USDT = ₹84</p>
+        </div>
+
+        <div class="form-group">
+          <label data-i18n="amountInr">Amount (₹ INR)</label>
+          <input type="number" id="dep-amount" min="10" step="1" required placeholder="e.g. 200" />
+          <div class="quick-amounts">
+            <button type="button" class="amt-chip" data-set-dep="50">₹50</button>
+            <button type="button" class="amt-chip" data-set-dep="100">₹100</button>
+            <button type="button" class="amt-chip" data-set-dep="200">₹200</button>
+            <button type="button" class="amt-chip" data-set-dep="500">₹500</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label id="dep-ref-label" data-i18n="utrRef">UTR / Transaction Reference ID</label>
+          <input type="text" id="dep-ref" required placeholder="e.g. 432198765432" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="submitDeposit">Submit Deposit Request</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Withdraw Modal (4 Methods with USDT 2% fee) -->
+  <div id="withdraw-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="withdraw-modal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 data-i18n="withdrawTitle">Withdraw Funds</h3>
+        <button type="button" class="modal-close" data-close-modal="withdraw-modal">&times;</button>
+      </div>
+      <form id="withdraw-form" class="modal-body">
+        <div class="avail-bar">
+          <span data-i18n="availableWinning">Available Winning Balance:</span>
+          <strong id="wd-avail-balance">₹0.00</strong>
+        </div>
+
+        <label class="field-label" data-i18n="selectWithdrawMethod">Select Withdrawal Method</label>
+        <div class="withdraw-method-grid">
+          <button type="button" class="wd-method-btn active" data-wd-method="upi">
+            <strong>1. UPI</strong>
+            <span>0% Fee</span>
+          </button>
+          <button type="button" class="wd-method-btn" data-wd-method="redeem">
+            <strong>2. Redeem Code</strong>
+            <span>Google Play</span>
+          </button>
+          <button type="button" class="wd-method-btn" data-wd-method="bank">
+            <strong>3. Bank Transfer</strong>
+            <span>0% Fee</span>
+          </button>
+          <button type="button" class="wd-method-btn" data-wd-method="usdt">
+            <strong>4. USDT TRC20</strong>
+            <span class="warn">2% Fee</span>
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label data-i18n="amountInr">Amount (₹ INR)</label>
+          <input type="number" id="wd-amount" min="10" step="1" required placeholder="e.g. 100" />
+        </div>
+
+        <!-- Method-specific fields -->
+        <div id="wd-fields-upi" class="wd-fields">
+          <div class="form-group">
+            <label data-i18n="upiId">UPI ID</label>
+            <input type="text" id="wd-upi-id" placeholder="e.g. yourname@okicici" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="accountHolderName">Account Holder Name</label>
+            <input type="text" id="wd-upi-name" placeholder="e.g. Rahul Sharma" />
+          </div>
+        </div>
+
+        <div id="wd-fields-redeem" class="wd-fields hidden">
+          <div class="form-group">
+            <label data-i18n="redeemContact">Email or WhatsApp Number (for Redeem Code)</label>
+            <input type="text" id="wd-redeem-contact" placeholder="e.g. player@gmail.com or 9876543210" />
+          </div>
+        </div>
+
+        <div id="wd-fields-bank" class="wd-fields hidden">
+          <div class="form-group">
+            <label data-i18n="accountHolderName">Account Holder Name</label>
+            <input type="text" id="wd-bank-holder" placeholder="Full Name" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="bankName">Bank Name</label>
+            <input type="text" id="wd-bank-name" placeholder="e.g. SBI / HDFC / ICICI" />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label data-i18n="accountNumber">Account Number</label>
+              <input type="text" id="wd-bank-acc" placeholder="XXXXXXXXXXXX" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="ifscCode">IFSC Code</label>
+              <input type="text" id="wd-bank-ifsc" placeholder="SBIN0001234" />
+            </div>
+          </div>
+        </div>
+
+        <div id="wd-fields-usdt" class="wd-fields hidden">
+          <div class="form-group">
+            <label data-i18n="usdtAddress">USDT TRC20 Wallet Address</label>
+            <input type="text" id="wd-usdt-address" placeholder="Starts with T..." />
+          </div>
+          <div class="fee-breakdown" id="usdt-fee-breakdown">
+            <div><span data-i18n="grossAmount">Gross Amount</span><strong id="fb-gross">₹0.00</strong></div>
+            <div class="fee-row"><span data-i18n="usdtChargeLabel">USDT Withdrawal Charge (2%)</span><strong id="fb-fee">-₹0.00</strong></div>
+            <div class="net-row"><span data-i18n="netPayout">Net Payout</span><strong id="fb-net">₹0.00</strong></div>
+            <div class="usdt-row"><span data-i18n="estUsdt">Estimated USDT (TRC20)</span><strong id="fb-usdt">0.0000 USDT</strong></div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-gold btn-block" data-i18n="submitWithdraw">Request Withdrawal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Tournament Details / Join Modal -->
+  <div id="tourney-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="tourney-modal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="tm-title">Tournament Details</h3>
+        <button type="button" class="modal-close" data-close-modal="tourney-modal">&times;</button>
+      </div>
+      <div class="modal-body" id="tm-body"></div>
+    </div>
+  </div>
+
+  <!-- 4. Admin Create/Edit Tournament Modal -->
+  <div id="admin-tourney-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="admin-tourney-modal"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="atm-title" data-i18n="createTournament">Create Tournament</h3>
+        <button type="button" class="modal-close" data-close-modal="admin-tourney-modal">&times;</button>
+      </div>
+      <form id="admin-tourney-form" class="modal-body">
+        <input type="hidden" id="at-id" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label data-i18n="tourneyTitle">Tournament Title</label>
+            <input type="text" id="at-title" required placeholder="e.g. Midnight Bermuda Clash" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="mapLabel">Map</label>
+            <select id="at-map">
+              <option value="Bermuda">Bermuda</option>
+              <option value="Purgatory">Purgatory</option>
+              <option value="Kalahari">Kalahari</option>
+              <option value="Alpine">Alpine</option>
+              <option value="Nexterra">Nexterra</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label data-i18n="modeLabel">Mode</label>
+            <select id="at-mode">
+              <option value="Solo">Solo</option>
+              <option value="Duo">Duo</option>
+              <option value="Squad">Squad</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label data-i18n="statusLabel">Status</label>
+            <select id="at-status">
+              <option value="upcoming">Upcoming</option>
+              <option value="live">Live</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label data-i18n="maxSlots">Max Slots</label>
+            <input type="number" id="at-slots" min="2" max="100" required value="48" />
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label data-i18n="entryFee">Entry Fee (₹)</label>
+            <input type="number" id="at-entry" min="0" required value="20" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="prizePool">Prize Pool (₹)</label>
+            <input type="number" id="at-prize" min="0" required value="1000" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="perKill">Per Kill (₹)</label>
+            <input type="number" id="at-perkill" min="0" required value="15" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label data-i18n="scheduleLabel">Date & Time</label>
+          <input type="datetime-local" id="at-time" required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label data-i18n="roomId">Room ID (optional)</label>
+            <input type="text" id="at-roomid" placeholder="e.g. 44882211" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="roomPass">Room Password (optional)</label>
+            <input type="text" id="at-roompass" placeholder="e.g. MOON99" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label data-i18n="rulesLabel">Rules / Notes</label>
+          <textarea id="at-rules" rows="2" placeholder="No emulator, no hacking, screenshot required for dispute."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="saveTournament">Save Tournament</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts (ordered, zero build step, file:// safe) -->
+  <script src="js/i18n.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
+
