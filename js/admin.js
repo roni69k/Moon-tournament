@@ -508,6 +508,76 @@
     });
   }
 
+  function renderNotificationsTab(container) {
+    const users = window.MoonDB.getUsers().filter((u) => u.role !== 'admin');
+    const recent = window.MoonDB.getAllNotifications().slice(0, 25);
+
+    container.innerHTML = `
+      <div class="profile-grid">
+        <div class="panel-card">
+          <h3 class="panel-title">Send Notification to Users</h3>
+          <form id="admin-notify-form" class="form-stack">
+            <div class="form-group">
+              <label>Send To</label>
+              <select id="notif-target">
+                <option value="all">All Players (${users.length})</option>
+                ${users.map((u) => `<option value="${esc(u.id)}">${esc(u.name)} (${esc(u.username)})</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Title</label>
+              <input type="text" id="notif-title" value="Moon Tournament" required placeholder="e.g. Room ID Dropped!" />
+            </div>
+            <div class="form-group">
+              <label>Message</label>
+              <textarea id="notif-message" rows="3" required placeholder="e.g. Match starts in 10 minutes! Check My Matches for Room ID & Password."></textarea>
+            </div>
+            <div class="form-group">
+              <label>Alert Style</label>
+              <select id="notif-type">
+                <option value="info">Info (Blue)</option>
+                <option value="success">Success (Green)</option>
+                <option value="error">Important / Warning (Red)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Send Notification Now</button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h3 class="panel-title">Recent Sent Alerts</h3>
+          ${recent.length ? `
+            <div class="tx-list">
+              ${recent.map((n) => `
+                <div class="tx-item">
+                  <div class="tx-left">
+                    <span class="tx-title">${esc(n.title || 'Moon Tournament')}</span>
+                    <span class="tx-meta">${esc(n.message)}</span>
+                    <span class="small muted">To: ${esc(userNameById(n.userId))} • ${formatDate(n.createdAt)}</span>
+                  </div>
+                  <span class="badge ${n.read ? 'badge-completed' : 'badge-upcoming'}">${n.read ? 'Delivered' : 'Queued'}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<div class="empty-state">No notifications sent yet.</div>`}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('admin-notify-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const res = window.MoonDB.sendAdminNotification({
+        targetUserId: document.getElementById('notif-target').value,
+        title: document.getElementById('notif-title').value,
+        message: document.getElementById('notif-message').value,
+        type: document.getElementById('notif-type').value
+      });
+      if (!res.ok) return window.MoonApp.toast(res.error, 'error');
+      window.MoonApp.toast(`Notification sent to ${res.count} user(s)!`, 'success');
+      render();
+    });
+  }
+
   function render() {
     renderStats();
     const container = document.getElementById('admin-tab-content');
@@ -516,6 +586,7 @@
     else if (activeTab === 'deposits') renderDepositsTab(container);
     else if (activeTab === 'withdrawals') renderWithdrawalsTab(container);
     else if (activeTab === 'users') renderUsersTab(container);
+    else if (activeTab === 'notifications') renderNotificationsTab(container);
     else if (activeTab === 'settings') renderSettingsTab(container);
   }
 

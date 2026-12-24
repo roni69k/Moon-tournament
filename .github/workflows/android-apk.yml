@@ -36,9 +36,21 @@ jobs:
       - name: Initialize Capacitor Android project
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6
           npx cap add android
           npx cap sync android
+
+      - name: Add Android notification permission
+        run: |
+          python3 -c "
+          p = 'android/app/src/main/AndroidManifest.xml'
+          txt = open(p).read()
+          perm = '    <uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\" />\n'
+          if 'POST_NOTIFICATIONS' not in txt:
+              txt = txt.replace('<application', perm + '    <application', 1)
+              open(p, 'w').write(txt)
+          print('AndroidManifest updated!')
+          "
 
       - name: Set Moon Tournament app icon
         run: |

@@ -95,6 +95,7 @@
       adminTabDeposits: 'Deposits',
       adminTabWithdrawals: 'Withdrawals',
       adminTabUsers: 'Users',
+      adminTabNotifications: 'Notifications',
       adminTabSettings: 'Settings & DB',
 
       depositTitle: 'Deposit Funds',
@@ -228,6 +229,7 @@
       adminTabDeposits: 'डिपॉज़िट',
       adminTabWithdrawals: 'निकासी',
       adminTabUsers: 'यूज़र्स',
+      adminTabNotifications: 'नोटिफिकेशन',
       adminTabSettings: 'सेटिंग्स और DB',
 
       depositTitle: 'पैसे डिपॉज़िट करें',
@@ -361,6 +363,7 @@
       adminTabDeposits: 'ডিপোজিট',
       adminTabWithdrawals: 'উইথড্র',
       adminTabUsers: 'ইউজার',
+      adminTabNotifications: 'নোটিফিকেশন',
       adminTabSettings: 'সেটিংস ও DB',
 
       depositTitle: 'টাকা ডিপোজিট করুন',

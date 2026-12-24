@@ -600,40 +600,82 @@
     window.addEventListener('moon:langchange', () => refreshAll());
   }
 
+  let lastSyncSig = '';
+
+  async function fireNativeNotification(title, body) {
+    try {
+      const cap = window.Capacitor;
+      const LN = cap && cap.Plugins && cap.Plugins.LocalNotifications;
+      if (LN) {
+        const id = Math.floor(Date.now() % 2147483000);
+        await LN.schedule({
+          notifications: [{
+            id,
+            title: title || 'Moon Tournament',
+            body: body || '',
+            schedule: { at: new Date(Date.now() + 200) }
+          }]
+        });
+      }
+    } catch (e) {
+      // Fall back quietly to in-app toast
+    }
+  }
+
+  async function requestNotificationPermission() {
+    try {
+      const cap = window.Capacitor;
+      const LN = cap && cap.Plugins && cap.Plugins.LocalNotifications;
+      if (LN && LN.requestPermissions) {
+        await LN.requestPermissions();
+      }
+    } catch {}
+  }
+
   function showPendingNotifications() {
     const user = window.MoonDB.getCurrentUser();
     if (!user) return;
     const notes = window.MoonDB.consumeUnreadNotifications(user.id);
-    notes.forEach((n) => toast(n.message, n.type || 'info'));
+    notes.forEach((n) => {
+      const title = n.title || 'Moon Tournament';
+      toast(n.message, n.type || 'info');
+      fireNativeNotification(title, n.message);
+    });
   }
 
-  // Also add a live wallet fix: if a deposit changes from pending->approved in Firebase,
-  // make sure header balance & wallet cards immediately show the new value.
   async function init() {
     window.MoonDB.load();
     window.MoonI18n.applyTranslations();
     window.MoonAdmin.init();
     initEvents();
     refreshAll();
+    lastSyncSig = window.MoonDB.getSyncSignature();
+    requestNotificationPermission();
     showPendingNotifications();
 
     const cloud = window.MoonDB.getCloudConfig();
     if (cloud.enabled && cloud.firebaseUrl) {
       const res = await window.MoonDB.syncPullFromCloud();
       if (res.ok) {
+        lastSyncSig = window.MoonDB.getSyncSignature();
         refreshAll();
         showPendingNotifications();
       } else if (res.error && res.error.toLowerCase().includes('empty')) {
         await window.MoonDB.syncPushToCloud();
       }
 
+      // Smart diff polling: ONLY re-render DOM when data actually changes (keeps Android silky 60fps!)
       setInterval(async () => {
         const pull = await window.MoonDB.syncPullFromCloud();
         if (pull.ok) {
-          refreshAll();
-          showPendingNotifications();
+          const sig = window.MoonDB.getSyncSignature();
+          if (sig !== lastSyncSig) {
+            lastSyncSig = sig;
+            refreshAll();
+            showPendingNotifications();
+          }
         }
-      }, 2500);
+      }, 3500);
     }
   }
 

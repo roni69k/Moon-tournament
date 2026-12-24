@@ -549,18 +549,57 @@
     return { ok: true, tx };
   }
 
-  function pushUserNotification(userId, message, type) {
+  function pushUserNotification(userId, message, type, title) {
     const db = load();
     if (!Array.isArray(db.notifications)) db.notifications = [];
     db.notifications.unshift({
       id: uid('n'),
       userId,
+      title: title || 'Moon Tournament',
       message,
       type: type || 'info',
       read: false,
       createdAt: new Date().toISOString()
     });
     if (db.notifications.length > 200) db.notifications = db.notifications.slice(0, 200);
+  }
+
+  function sendAdminNotification({ targetUserId, title, message, type }) {
+    const db = load();
+    const cleanMsg = (message || '').trim();
+    const cleanTitle = (title || 'Moon Tournament').trim();
+    if (!cleanMsg) return { ok: false, error: 'Message is required.' };
+    if (targetUserId === 'all') {
+      let count = 0;
+      for (const u of db.users) {
+        if (u.role !== 'admin') {
+          pushUserNotification(u.id, cleanMsg, type || 'info', cleanTitle);
+          count++;
+        }
+      }
+      save();
+      return { ok: true, count };
+    }
+    const target = db.users.find((u) => u.id === targetUserId);
+    if (!target) return { ok: false, error: 'Selected user not found.' };
+    pushUserNotification(target.id, cleanMsg, type || 'info', cleanTitle);
+    save();
+    return { ok: true, count: 1 };
+  }
+
+  function getAllNotifications() {
+    return Array.isArray(load().notifications) ? [...load().notifications] : [];
+  }
+
+  function getSyncSignature() {
+    const db = load();
+    return JSON.stringify({
+      u: db.users,
+      t: db.tournaments,
+      tx: db.transactions,
+      n: (db.notifications || []).map((x) => `${x.id}:${x.read ? 1 : 0}`),
+      s: db.settings
+    });
   }
 
   function consumeUnreadNotifications(userId) {
@@ -735,6 +774,9 @@
     syncPullFromCloud,
     notifyTelegram,
     consumeUnreadNotifications,
+    sendAdminNotification,
+    getAllNotifications,
+    getSyncSignature,
     exportJson,
     importJson,
     resetDemo
