@@ -244,7 +244,23 @@
 
     const grid = document.getElementById('tournaments-grid');
     if (!filtered.length) {
-      grid.innerHTML = `<div class="empty-state">No tournaments match your filter.</div>`;
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1;">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <strong>No Matches Available</strong>
+          <p>No tournaments match this filter yet. Check back soon or clear your filters.</p>
+          <button type="button" class="btn btn-ghost btn-sm" id="empty-reset-filters">Show All Matches</button>
+        </div>`;
+      const rf = document.getElementById('empty-reset-filters');
+      if (rf) rf.addEventListener('click', () => {
+        filterMode = 'all';
+        filterStatus = 'all';
+        document.querySelectorAll('#mode-filters .chip').forEach((c) => c.classList.toggle('active', c.getAttribute('data-mode') === 'all'));
+        document.querySelectorAll('#status-filters .chip').forEach((c) => c.classList.toggle('active', c.getAttribute('data-status') === 'all'));
+        renderHome();
+      });
       return;
     }
     grid.innerHTML = filtered.map((t) => buildTournamentCard(t, user, false)).join('');
@@ -257,7 +273,17 @@
     const joined = window.MoonDB.getTournaments().filter((t) => Array.isArray(t.joinedUsers) && t.joinedUsers.includes(user.id));
     const grid = document.getElementById('my-matches-grid');
     if (!joined.length) {
-      grid.innerHTML = `<div class="empty-state">${window.MoonI18n.t('noMatchesYet')}</div>`;
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1;">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <strong>No Joined Matches Yet</strong>
+          <p>${window.MoonI18n.t('noMatchesYet')}</p>
+          <button type="button" class="btn btn-primary btn-sm" id="empty-go-home">Browse Tournaments</button>
+        </div>`;
+      const gh = document.getElementById('empty-go-home');
+      if (gh) gh.addEventListener('click', () => switchView('home'));
       return;
     }
     grid.innerHTML = joined.map((t) => buildTournamentCard(t, user, true)).join('');
@@ -276,7 +302,17 @@
     const txs = window.MoonDB.getUserTransactions(user.id);
     const list = document.getElementById('transactions-list');
     if (!txs.length) {
-      list.innerHTML = `<div class="empty-state">${window.MoonI18n.t('noTxYet')}</div>`;
+      list.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          </div>
+          <strong>No Transactions Yet</strong>
+          <p>Deposit funds via UPI or USDT to join your first match.</p>
+          <button type="button" class="btn btn-primary btn-sm" id="empty-open-dep">+ Deposit Funds</button>
+        </div>`;
+      const ed = document.getElementById('empty-open-dep');
+      if (ed) ed.addEventListener('click', openDepositModal);
       return;
     }
 

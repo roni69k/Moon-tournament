@@ -79,7 +79,17 @@
   function renderTournamentsTab(container) {
     const list = window.MoonDB.getTournaments();
     if (!list.length) {
-      container.innerHTML = `<div class="empty-state">No tournaments yet. Click "+ Create Tournament" to add one.</div>`;
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <strong>No Tournaments Live</strong>
+          <p>Create your first Free Fire custom room and players will see it immediately.</p>
+          <button type="button" class="btn btn-primary btn-sm" id="empty-create-t">+ Create Tournament</button>
+        </div>`;
+      const ct = document.getElementById('empty-create-t');
+      if (ct) ct.addEventListener('click', () => openTourneyModal(null));
       return;
     }
 
