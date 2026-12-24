@@ -198,6 +198,17 @@
 
     <!-- Main Content Container -->
     <main class="main-content" id="main-content">
+      <!-- GitHub Self-Update Banner -->
+      <div id="update-banner" class="update-banner hidden" role="status">
+        <div class="update-banner-copy">
+          <strong id="update-banner-text">Update available</strong>
+        </div>
+        <div class="update-banner-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="update-banner-open">Update</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="update-banner-dismiss">Later</button>
+        </div>
+      </div>
+
       <!-- HOME VIEW -->
       <section id="view-home" class="view active">
         <div class="announcement-bar" id="announcement-bar">
@@ -386,6 +397,19 @@
               <li data-i18n="rule3">Withdrawals via UPI, Redeem Code & Bank have 0% fee.</li>
               <li data-i18n="rule4">USDT TRC20 withdrawals include a 2% network/processing fee.</li>
             </ul>
+
+            <div class="divider"></div>
+            <h3 class="panel-title">App Updates</h3>
+            <div class="update-row">
+              <div class="update-row-meta">
+                <span class="small muted">Installed: <strong class="measured" data-app-version>v3.3.0</strong></span>
+                <span class="small muted" data-update-status>Not checked yet</span>
+              </div>
+              <div class="action-group">
+                <button type="button" class="btn btn-ghost btn-sm" data-check-update>Check for Updates</button>
+                <button type="button" class="btn btn-primary btn-sm hidden" data-update-install-trigger>Install Update</button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -676,9 +700,56 @@
     </div>
   </div>
 
+  <!-- 5. GitHub Self-Update Modal -->
+  <div id="update-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="um-title">
+    <div class="modal-backdrop" data-close-modal="update-modal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="um-title">GitHub App Update</h3>
+        <button type="button" class="modal-close" data-close-modal="update-modal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="update-version-pair">
+          <div>
+            <small>Installed</small>
+            <strong class="measured" id="um-current-ver">v3.3.0</strong>
+          </div>
+          <div>
+            <small>Latest</small>
+            <strong class="measured gold-txt" id="um-new-ver">v3.3.0</strong>
+          </div>
+          <div>
+            <small>Package</small>
+            <strong class="measured cool-txt" id="um-apk-size">APK</strong>
+          </div>
+        </div>
+
+        <div class="update-notes-wrap">
+          <small class="field-label">Release Notes</small>
+          <pre class="update-notes" id="um-release-notes"></pre>
+        </div>
+
+        <div id="update-progress-wrap" class="update-progress-wrap hidden">
+          <div class="update-progress-bar">
+            <div class="update-progress-fill" id="update-progress-fill"></div>
+          </div>
+          <div class="small muted measured" id="update-progress-label">0%</div>
+        </div>
+
+        <div id="update-modal-note" class="form-note info hidden"></div>
+        <button type="button" class="btn btn-ghost btn-block hidden" id="update-perm-btn">Open Install Permission Settings</button>
+
+        <button type="button" class="btn btn-primary btn-block" id="um-install-btn">Download &amp; Install APK</button>
+        <a id="um-release-link" class="btn btn-ghost btn-block" href="https://github.com/roni69k/Moon-tournament/releases/latest" target="_blank" rel="noopener noreferrer">Open Release Page</a>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts (ordered, zero build step, file:// safe) -->
+  <script src="js/version.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/db.js"></script>
+  <script src="js/updater.js"></script>
   <script src="js/admin.js"></script>
   <script src="js/app.js"></script>
 </body>

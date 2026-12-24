@@ -707,6 +707,7 @@
     initEvents();
     refreshAll();
     lastSyncSig = window.MoonDB.getSyncSignature();
+    if (window.MoonUpdater) window.MoonUpdater.init();
     requestNotificationPermission();
     showPendingNotifications();
 

@@ -26,12 +26,18 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Prepare web assets (exclude backend & secrets)
+      - name: Prepare web assets & stamp version from tag
         run: |
           rm -rf www
           mkdir -p www
           cp index.html styles.css manifest.json www/
           cp -r js assets www/
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            APP_VER="${GITHUB_REF_NAME#v}"
+            printf "/* Auto-stamped from git tag %s */\nwindow.MOON_APP_VERSION = '%s';\nwindow.MOON_GITHUB_REPO = '%s';\n" "$GITHUB_REF_NAME" "$APP_VER" "$GITHUB_REPOSITORY" > www/js/version.js
+            echo "Stamped www/js/version.js -> $APP_VER"
+          fi
+          echo "APP_VER=$(node -e "const fs=require('fs');const t=fs.readFileSync('www/js/version.js','utf8');const m=t.match(/MOON_APP_VERSION\s*=\s*'([^']+)'/);console.log(m?m[1]:'1.0.0');")" >> "$GITHUB_ENV"
 
       - name: Initialize Capacitor Android project
         run: |
@@ -40,17 +46,260 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Add Android notification permission
+      - name: Add Android permissions, FileProvider cache path, and versionName/versionCode
         run: |
-          python3 -c "
-          p = 'android/app/src/main/AndroidManifest.xml'
-          txt = open(p).read()
-          perm = '    <uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\" />\n'
-          if 'POST_NOTIFICATIONS' not in txt:
-              txt = txt.replace('<application', perm + '    <application', 1)
-              open(p, 'w').write(txt)
-          print('AndroidManifest updated!')
-          "
+          python3 - <<'PY'
+          import os, re
+
+          ver = os.environ.get('APP_VER', '1.0.0').strip().lstrip('v')
+          parts = [int(p) if p.isdigit() else 0 for p in ver.split('-')[0].split('.')]
+          while len(parts) < 3:
+              parts.append(0)
+          ver_code = max(1, parts[0] * 10000 + parts[1] * 100 + parts[2])
+
+          # 1. Update build.gradle versionCode & versionName
+          gp = 'android/app/build.gradle'
+          gtxt = open(gp).read()
+          gtxt = re.sub(r'versionCode\s+\d+', f'versionCode {ver_code}', gtxt, count=1)
+          gtxt = re.sub(r'versionName\s+"[^"]*"', f'versionName "{ver}"', gtxt, count=1)
+          open(gp, 'w').write(gtxt)
+          print(f'Updated build.gradle -> versionName={ver}, versionCode={ver_code}')
+
+          # 2. AndroidManifest permissions (notifications + self-update APK install)
+          mp = 'android/app/src/main/AndroidManifest.xml'
+          mtxt = open(mp).read()
+          for perm in (
+              '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n',
+              '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n',
+          ):
+              key = 'POST_NOTIFICATIONS' if 'POST_NOTIFICATIONS' in perm else 'REQUEST_INSTALL_PACKAGES'
+              if key not in mtxt:
+                  mtxt = mtxt.replace('<application', perm + '    <application', 1)
+
+          # Ensure FileProvider exists (Capacitor 6 normally includes it)
+          if 'androidx.core.content.FileProvider' not in mtxt:
+              provider = '''        <provider
+                  android:name="androidx.core.content.FileProvider"
+                  android:authorities="${applicationId}.fileprovider"
+                  android:exported="false"
+                  android:grantUriPermissions="true">
+                  <meta-data
+                      android:name="android.support.FILE_PROVIDER_PATHS"
+                      android:resource="@xml/file_paths" />
+              </provider>
+          '''
+              mtxt = mtxt.replace('</application>', provider + '    </application>', 1)
+          open(mp, 'w').write(mtxt)
+
+          # 3. Ensure file_paths.xml exposes cache-path updates/
+          fp = 'android/app/src/main/res/xml/file_paths.xml'
+          os.makedirs(os.path.dirname(fp), exist_ok=True)
+          if os.path.exists(fp):
+              ftxt = open(fp).read()
+              if 'path="updates/"' not in ftxt:
+                  ftxt = ftxt.replace('</paths>', '    <cache-path name="moon_updates" path="updates/" />\n</paths>', 1)
+                  open(fp, 'w').write(ftxt)
+          else:
+              open(fp, 'w').write('''<?xml version="1.0" encoding="utf-8"?>
+          <paths xmlns:android="http://schemas.android.com/apk/res/android">
+              <external-path name="my_images" path="." />
+              <cache-path name="moon_updates" path="updates/" />
+          </paths>
+          ''')
+          print('AndroidManifest & file_paths.xml updated!')
+          PY
+
+      - name: Inject native GitHub AppUpdater Capacitor plugin
+        run: |
+          PKG_DIR="android/app/src/main/java/com/moontournament/app"
+          mkdir -p "$PKG_DIR"
+          cat > "$PKG_DIR/AppUpdaterPlugin.java" <<'JAVA'
+          package com.moontournament.app;
+
+          import android.content.Context;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.provider.Settings;
+          import androidx.core.content.FileProvider;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.io.InputStream;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+
+          @CapacitorPlugin(name = "AppUpdater")
+          public class AppUpdaterPlugin extends Plugin {
+              @PluginMethod
+              public void canInstallPackages(PluginCall call) {
+                  boolean allowed = true;
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      allowed = getContext().getPackageManager().canRequestPackageInstalls();
+                  }
+                  JSObject res = new JSObject();
+                  res.put("allowed", allowed);
+                  call.resolve(res);
+              }
+
+              @PluginMethod
+              public void openInstallPermission(PluginCall call) {
+                  try {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
+                          intent.setData(Uri.parse("package:" + getContext().getPackageName()));
+                          intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                          getContext().startActivity(intent);
+                      }
+                      call.resolve();
+                  } catch (Exception e) {
+                      call.reject("Failed to open permission settings: " + e.getMessage());
+                  }
+              }
+
+              @PluginMethod
+              public void downloadAndInstall(PluginCall call) {
+                  final String rawUrl = call.getString("url", "");
+                  final String rawName = call.getString("fileName", "Moon-Tournament.apk");
+                  if (rawUrl == null || !rawUrl.startsWith("https://github.com/roni69k/Moon-tournament/releases/")) {
+                      call.reject("Invalid update URL.");
+                      return;
+                  }
+
+                  final Context ctx = getContext();
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                          && !ctx.getPackageManager().canRequestPackageInstalls()) {
+                      JSObject res = new JSObject();
+                      res.put("status", "permission_required");
+                      call.resolve(res);
+                      return;
+                  }
+
+                  new Thread(() -> {
+                      HttpURLConnection conn = null;
+                      InputStream in = null;
+                      FileOutputStream out = null;
+                      try {
+                          String currentUrl = rawUrl;
+                          int redirects = 0;
+                          while (redirects < 6) {
+                              URL u = new URL(currentUrl);
+                              if (!"https".equalsIgnoreCase(u.getProtocol())) {
+                                  throw new SecurityException("Only HTTPS update URLs are allowed.");
+                              }
+                              conn = (HttpURLConnection) u.openConnection();
+                              conn.setInstanceFollowRedirects(false);
+                              conn.setConnectTimeout(15000);
+                              conn.setReadTimeout(30000);
+                              conn.setRequestProperty("User-Agent", "MoonTournament-Android-Updater");
+                              int code = conn.getResponseCode();
+                              if (code == HttpURLConnection.HTTP_MOVED_PERM
+                                      || code == HttpURLConnection.HTTP_MOVED_TEMP
+                                      || code == HttpURLConnection.HTTP_SEE_OTHER
+                                      || code == 307 || code == 308) {
+                                  String loc = conn.getHeaderField("Location");
+                                  conn.disconnect();
+                                  if (loc == null || loc.isEmpty()) {
+                                      throw new IllegalStateException("Redirect missing Location header.");
+                                  }
+                                  currentUrl = new URL(u, loc).toString();
+                                  redirects++;
+                                  continue;
+                              }
+                              if (code != HttpURLConnection.HTTP_OK) {
+                                  throw new IllegalStateException("Server returned HTTP " + code);
+                              }
+                              break;
+                          }
+
+                          if (conn == null || conn.getResponseCode() != HttpURLConnection.HTTP_OK) {
+                              throw new IllegalStateException("Too many redirects downloading update.");
+                          }
+
+                          File dir = new File(ctx.getCacheDir(), "updates");
+                          if (!dir.exists() && !dir.mkdirs()) {
+                              throw new IllegalStateException("Unable to create cache directory.");
+                          }
+                          File[] existing = dir.listFiles();
+                          if (existing != null) {
+                              for (File f : existing) {
+                                  //noinspection ResultOfMethodCallIgnored
+                                  f.delete();
+                              }
+                          }
+                          String safeName = rawName.replaceAll("[^a-zA-Z0-9._-]", "_");
+                          if (!safeName.endsWith(".apk")) safeName = "Moon-Tournament.apk";
+                          File apkFile = new File(dir, safeName);
+
+                          long total = conn.getContentLengthLong();
+                          in = conn.getInputStream();
+                          out = new FileOutputStream(apkFile);
+                          byte[] buf = new byte[16384];
+                          long downloaded = 0;
+                          int lastPct = -1;
+                          int n;
+                          while ((n = in.read(buf)) != -1) {
+                              out.write(buf, 0, n);
+                              downloaded += n;
+                              int pct = total > 0 ? (int) Math.min(100, (downloaded * 100L) / total) : 0;
+                              if (pct != lastPct && (pct % 2 == 0 || pct == 100)) {
+                                  lastPct = pct;
+                                  JSObject ev = new JSObject();
+                                  ev.put("downloaded", downloaded);
+                                  ev.put("total", total);
+                                  ev.put("percent", pct);
+                                  notifyListeners("downloadProgress", ev);
+                              }
+                          }
+                          out.flush();
+                          out.close();
+                          out = null;
+
+                          if (downloaded < 100000L) {
+                              throw new IllegalStateException("Downloaded APK is unexpectedly small.");
+                          }
+
+                          Uri apkUri = FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", apkFile);
+                          Intent installIntent = new Intent(Intent.ACTION_VIEW);
+                          installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                          installIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                          ctx.startActivity(installIntent);
+
+                          JSObject res = new JSObject();
+                          res.put("status", "installer_opened");
+                          res.put("path", apkFile.getAbsolutePath());
+                          call.resolve(res);
+                      } catch (Exception e) {
+                          call.reject("Update failed: " + e.getMessage());
+                      } finally {
+                          try { if (out != null) out.close(); } catch (Exception ignored) {}
+                          try { if (in != null) in.close(); } catch (Exception ignored) {}
+                          if (conn != null) conn.disconnect();
+                      }
+                  }).start();
+              }
+          }
+          JAVA
+
+          cat > "$PKG_DIR/MainActivity.java" <<'JAVA'
+          package com.moontournament.app;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(AppUpdaterPlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          JAVA
+          echo "Injected AppUpdaterPlugin.java and registered in MainActivity.java"
 
       - name: Set Moon Tournament app icon (adaptive + legacy)
         run: |
@@ -119,8 +368,40 @@ jobs:
           print("SUCCESS: Moon Tournament adaptive + legacy icons generated!")
           PY
 
-      - name: Build Debug APK with Gradle
+      - name: Build APK with Gradle (optional persistent signing via Secrets)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "Persistent keystore secret detected — signing APK for seamless in-place self-updates!"
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
+            python3 - <<'PY'
+          import os, re
+          gp = 'android/app/build.gradle'
+          txt = open(gp).read()
+          block = '''    signingConfigs {
+              moonRelease {
+                  storeFile file("release.keystore")
+                  storePassword System.getenv("KEYSTORE_PASSWORD")
+                  keyAlias System.getenv("KEY_ALIAS")
+                  keyPassword System.getenv("KEY_PASSWORD")
+              }
+          }
+          '''
+          if 'moonRelease' not in txt:
+              txt = txt.replace('buildTypes {', block + '\n    buildTypes {', 1)
+              if re.search(r'\bdebug\s*\{', txt):
+                  txt = re.sub(r'(\bdebug\s*\{)', r'\1\n            signingConfig signingConfigs.moonRelease', txt, count=1)
+              else:
+                  txt = txt.replace('buildTypes {', 'buildTypes {\n        debug {\n            signingConfig signingConfigs.moonRelease\n        }', 1)
+              open(gp, 'w').write(txt)
+          PY
+          else
+            echo "::notice::Add ANDROID_KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD secrets so every future APK shares the same signing key for seamless in-place self-updates."
+          fi
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon

@@ -1514,6 +1514,110 @@ input[type="checkbox"] { width: auto; min-height: 0; accent-color: var(--color-a
   #toast-container { left: var(--space-3); right: var(--space-3); max-width: none; }
 }
 
+/* ==========================================================================
+   GITHUB SELF-UPDATER
+   ========================================================================== */
+.update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+  border: var(--rule-hair) solid var(--color-accent-rule);
+  border-left: 2px solid var(--color-accent);
+  border-radius: var(--radius-pill);
+}
+.update-banner-copy strong {
+  font-family: var(--font-outlier);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-accent);
+}
+.update-banner-actions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.update-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.update-row-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.update-version-pair {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--rule-hair);
+  background: var(--color-rule);
+  color: var(--color-ink);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  text-align: center;
+}
+.update-version-pair > div {
+  background: var(--color-paper-3);
+  color: var(--color-ink);
+  padding: var(--space-3) var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.update-version-pair small {
+  font-size: 11px;
+  color: var(--color-muted);
+}
+.update-version-pair strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.update-notes-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.update-notes {
+  background: var(--color-paper-3);
+  color: var(--color-ink-2);
+  border-radius: var(--radius-pill);
+  padding: var(--space-3);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  max-height: 140px;
+  overflow-y: auto;
+}
+.update-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.update-progress-bar {
+  height: 6px;
+  background: var(--color-paper-3);
+  border-radius: var(--radius-chip);
+  overflow: hidden;
+}
+.update-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--color-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform var(--dur-short) var(--ease-out);
+}
+a.btn { text-decoration: none; }
+
 /* Reduced motion preference (Hallmark Floor #7) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

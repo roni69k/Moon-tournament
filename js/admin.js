@@ -476,6 +476,20 @@
           </form>
 
           <div class="divider"></div>
+          <h4 class="rules-heading">GitHub Self-Updater</h4>
+          <div class="update-row">
+            <div class="update-row-meta">
+              <span class="small muted">Version: <strong class="measured" data-app-version>v3.3.0</strong></span>
+              <span class="small muted" data-update-status>Not checked yet</span>
+            </div>
+            <div class="action-group">
+              <button type="button" class="btn btn-ghost btn-sm" data-check-update>Check GitHub</button>
+              <button type="button" class="btn btn-primary btn-sm hidden" data-update-install-trigger>Install Update</button>
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="admin-notify-update-btn">Notify Players</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
           <h4 class="rules-heading">Backup & Reset</h4>
           <div class="action-group">
             <button type="button" class="btn btn-ghost btn-sm" id="export-db-btn">Export JSON</button>
@@ -598,6 +612,10 @@
       render();
       window.MoonApp.refreshAll();
     });
+
+    if (window.MoonUpdater && window.MoonUpdater.bindDynamicControls) {
+      window.MoonUpdater.bindDynamicControls(container);
+    }
   }
 
   function renderNotificationsTab(container) {
