@@ -129,3 +129,4 @@ fun AuthScreen(vm: MoonViewModel, state: UiState) {
         }
     }
 }
+

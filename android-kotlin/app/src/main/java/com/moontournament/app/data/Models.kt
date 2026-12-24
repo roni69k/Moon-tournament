@@ -76,3 +76,4 @@ data class DbState(
     val transactions: List<Tx> = emptyList(),
     val notifications: List<AppNotification> = emptyList()
 )
+

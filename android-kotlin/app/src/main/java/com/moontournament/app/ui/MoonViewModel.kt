@@ -295,15 +295,44 @@ class MoonViewModel(application: Application) : AndroidViewModel(application) {
 
     fun updateProfile(name: String, ffUid: String, ffIgn: String) {
         viewModelScope.launch {
-            val fetched = MoonRepository.fetchDb().getOrElse { _state.value.db }
             val uid = _state.value.currentUserId ?: return@launch
-            val updated = fetched.copy(
-                users = fetched.users.map {
-                    if (it.id == uid) it.copy(name = name.trim(), ffUid = ffUid.trim(), ffIgn = ffIgn.trim()) else it
+            val cleanName = name.trim()
+            val cleanUid = ffUid.trim()
+            val cleanIgn = ffIgn.trim()
+
+            // Save locally immediately so UI never flickers back
+            prefs.edit()
+                .putString("ff_uid_$uid", cleanUid)
+                .putString("ff_ign_$uid", cleanIgn)
+                .apply()
+
+            val localUpdated = _state.value.db.copy(
+                users = _state.value.db.users.map {
+                    if (it.id == uid) it.copy(
+                        name = cleanName.ifBlank { it.name },
+                        ffUid = cleanUid.ifBlank { it.ffUid },
+                        ffIgn = cleanIgn
+                    ) else it
                 }
             )
-            MoonRepository.saveDb(updated)
-            _state.value = _state.value.copy(db = updated, message = "Profile saved!")
+            _state.value = _state.value.copy(db = localUpdated)
+
+            // Fetch latest Firebase state, merge ONLY this user's profile fields, then persist permanently
+            val fetched = MoonRepository.fetchDb().getOrElse { localUpdated }
+            val merged = fetched.copy(
+                users = fetched.users.map {
+                    if (it.id == uid) it.copy(
+                        name = cleanName.ifBlank { it.name },
+                        ffUid = cleanUid.ifBlank { it.ffUid },
+                        ffIgn = cleanIgn
+                    ) else it
+                }
+            )
+            val saveRes = MoonRepository.saveDb(merged)
+            _state.value = _state.value.copy(
+                db = merged,
+                message = if (saveRes.isSuccess) "Free Fire ID saved permanently!" else "Saved locally (sync pending)."
+            )
         }
     }
 
@@ -428,3 +457,4 @@ class MoonViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 }
+

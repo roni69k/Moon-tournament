@@ -420,28 +420,147 @@ private fun WithdrawDialog(state: UiState, onDismiss: () -> Unit, onSubmit: (Str
 @Composable
 fun ProfileScreen(vm: MoonViewModel, state: UiState) {
     val user = state.currentUser ?: return
-    var name by remember(user.id) { mutableStateOf(user.name) }
-    var ffUid by remember(user.id) { mutableStateOf(user.ffUid) }
-    var ffIgn by remember(user.id) { mutableStateOf(user.ffIgn) }
+    val clipboard = LocalClipboardManager.current
+    var name by remember(user.id, user.name) { mutableStateOf(user.name) }
+    var ffUid by remember(user.id, user.ffUid) { mutableStateOf(user.ffUid.takeIf { it != "0000000000" } ?: "") }
+    var ffIgn by remember(user.id, user.ffIgn) { mutableStateOf(user.ffIgn) }
+    var isEditing by remember(user.id) { mutableStateOf(ffUid.isBlank()) }
+
+    val joinedCount = state.db.tournaments.count { it.joinedUsers.contains(user.id) }
+    val initial = user.name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "P"
 
     LazyColumn(
         contentPadding = PaddingValues(14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // Refined Player Header Card
         item {
-            GlassCard {
-                Text(user.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Text("${user.username} • ${user.role.uppercase()}", color = MoonColors.TextMuted, fontSize = 12.sp)
-                Spacer(Modifier.height(12.dp))
-                MoonTextField(name, { name = it }, "Full Name")
-                Spacer(Modifier.height(8.dp))
-                MoonTextField(ffUid, { ffUid = it }, "Free Fire UID")
-                Spacer(Modifier.height(8.dp))
-                MoonTextField(ffIgn, { ffIgn = it }, "Free Fire IGN")
-                Spacer(Modifier.height(12.dp))
-                GlowButton("Save Changes", { vm.updateProfile(name, ffUid, ffIgn) }, Modifier.fillMaxWidth())
+            GlassCard(borderColor = MoonColors.Cyan.copy(0.38f), padding = 18.dp) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(
+                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                    listOf(MoonColors.Cyan, MoonColors.Indigo)
+                                )
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(initial, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 24.sp)
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(user.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        Text(user.username, color = MoonColors.TextMuted, fontSize = 12.sp)
+                        Spacer(Modifier.height(4.dp))
+                        StatusPill(if (user.role == "admin") "ADMIN" else "PLAYER")
+                    }
+                }
+
+                Spacer(Modifier.height(14.dp))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color.Black.copy(0.42f))
+                        .padding(vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    StatMini("Matches", "$joinedCount", MoonColors.Cyan)
+                    StatMini("Balance", "₹${user.totalBalance.toInt()}", MoonColors.Gold)
+                    StatMini("Winning", "₹${user.winningBalance.toInt()}", MoonColors.Emerald)
+                }
             }
         }
+
+        // Permanent Free Fire ID Card
+        item {
+            GlassCard(borderColor = if (ffUid.isNotBlank()) MoonColors.Emerald.copy(0.35f) else MoonColors.GlassBorder) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Free Fire Profile", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    if (!isEditing) {
+                        Text(
+                            "EDIT",
+                            color = MoonColors.Cyan,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.clickable { isEditing = true }
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(10.dp))
+
+                if (!isEditing && ffUid.isNotBlank()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color.Black.copy(0.45f))
+                            .border(1.dp, MoonColors.Emerald.copy(0.35f), RoundedCornerShape(10.dp))
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text("FREE FIRE UID (SAVED)", color = MoonColors.TextMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Text(ffUid, color = MoonColors.Emerald, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        }
+                        Text(
+                            "COPY",
+                            color = MoonColors.Cyan,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.clickable { clipboard.setText(AnnotatedString(ffUid)) }
+                        )
+                    }
+                    if (ffIgn.isNotBlank()) {
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Color.Black.copy(0.45f))
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text("IN-GAME NAME (IGN)", color = MoonColors.TextMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text(ffIgn, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            }
+                        }
+                    }
+                } else {
+                    MoonTextField(name, { name = it }, "Full Name")
+                    Spacer(Modifier.height(8.dp))
+                    MoonTextField(ffUid, { ffUid = it.filter { ch -> ch.isDigit() } }, "Free Fire UID (digits)")
+                    Spacer(Modifier.height(8.dp))
+                    MoonTextField(ffIgn, { ffIgn = it }, "Free Fire In-Game Name (IGN)")
+                    Spacer(Modifier.height(12.dp))
+                    GlowButton(
+                        text = "Save Free Fire ID",
+                        enabled = ffUid.isNotBlank(),
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = {
+                            vm.updateProfile(name.ifBlank { user.name }, ffUid, ffIgn)
+                            isEditing = false
+                        }
+                    )
+                }
+            }
+        }
+
+        // Language
         item {
             GlassCard {
                 Text("Language", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -449,13 +568,17 @@ fun ProfileScreen(vm: MoonViewModel, state: UiState) {
                 LangSwitcher(state.lang) { vm.setLang(it) }
             }
         }
+
+        // Logout
         item {
             OutlinedButton(
                 onClick = { vm.logout() },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
             ) {
                 Text(I18n.t(state.lang, "logout"), color = MoonColors.Rose, fontWeight = FontWeight.Bold)
             }
         }
     }
 }
+

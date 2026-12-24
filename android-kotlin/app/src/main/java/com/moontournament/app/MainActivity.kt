@@ -7,6 +7,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -108,15 +116,35 @@ private fun MoonTournamentRoot(vm: MoonViewModel = viewModel()) {
                             }
                         }
 
-                        // Content
+                        // Content with smooth directional slide + fade transition
+                        val tabOrder = listOf("home", "matches", "wallet", "profile", "admin")
                         Box(modifier = Modifier.weight(1f)) {
-                            when (state.activeTab) {
-                                "home" -> HomeScreen(vm, state)
-                                "matches" -> MyMatchesScreen(vm, state)
-                                "wallet" -> WalletScreen(vm, state)
-                                "profile" -> ProfileScreen(vm, state)
-                                "admin" -> if (state.currentUser?.role == "admin") AdminScreen(vm, state) else HomeScreen(vm, state)
-                                else -> HomeScreen(vm, state)
+                            AnimatedContent(
+                                targetState = state.activeTab,
+                                transitionSpec = {
+                                    val fromIdx = tabOrder.indexOf(initialState).coerceAtLeast(0)
+                                    val toIdx = tabOrder.indexOf(targetState).coerceAtLeast(0)
+                                    val dir = if (toIdx >= fromIdx) 1 else -1
+                                    val enter = slideInHorizontally(
+                                        animationSpec = tween(220, easing = FastOutSlowInEasing),
+                                        initialOffsetX = { w -> dir * (w / 5) }
+                                    ) + fadeIn(tween(180))
+                                    val exit = slideOutHorizontally(
+                                        animationSpec = tween(180, easing = FastOutSlowInEasing),
+                                        targetOffsetX = { w -> -dir * (w / 6) }
+                                    ) + fadeOut(tween(130))
+                                    enter togetherWith exit
+                                },
+                                label = "tabTransition"
+                            ) { currentTab ->
+                                when (currentTab) {
+                                    "home" -> HomeScreen(vm, state)
+                                    "matches" -> MyMatchesScreen(vm, state)
+                                    "wallet" -> WalletScreen(vm, state)
+                                    "profile" -> ProfileScreen(vm, state)
+                                    "admin" -> if (state.currentUser?.role == "admin") AdminScreen(vm, state) else HomeScreen(vm, state)
+                                    else -> HomeScreen(vm, state)
+                                }
                             }
                         }
 
@@ -172,3 +200,4 @@ private fun MoonTournamentRoot(vm: MoonViewModel = viewModel()) {
         }
     }
 }
+

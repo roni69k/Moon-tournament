@@ -89,3 +89,4 @@ object I18n {
         return strings[lang]?.get(key) ?: strings["en"]?.get(key) ?: key
     }
 }
+
