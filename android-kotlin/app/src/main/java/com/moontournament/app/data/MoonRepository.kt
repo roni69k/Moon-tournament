@@ -98,6 +98,7 @@ object MoonRepository {
                     role = u.optString("role", "player"),
                     depositBalance = u.optDouble("depositBalance", 0.0),
                     winningBalance = u.optDouble("winningBalance", 0.0),
+                    isBlocked = u.optBoolean("isBlocked", false),
                     createdAt = u.optString("createdAt", "")
                 )
             )
@@ -224,6 +225,7 @@ object MoonRepository {
                 put("role", u.role)
                 put("depositBalance", u.depositBalance)
                 put("winningBalance", u.winningBalance)
+                put("isBlocked", u.isBlocked)
                 put("createdAt", u.createdAt)
             })
         }

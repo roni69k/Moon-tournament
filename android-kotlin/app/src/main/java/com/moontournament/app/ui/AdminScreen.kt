@@ -24,6 +24,8 @@ import java.util.Locale
 fun AdminScreen(vm: MoonViewModel, state: UiState) {
     var tab by remember { mutableStateOf("tournaments") }
     var showCreate by remember { mutableStateOf(false) }
+    var confirmDeleteAll by remember { mutableStateOf(false) }
+    var balanceTargetUser by remember { mutableStateOf<com.moontournament.app.data.User?>(null) }
 
     Column(modifier = Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -57,16 +59,35 @@ fun AdminScreen(vm: MoonViewModel, state: UiState) {
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
             when (tab) {
-                "tournaments" -> items(state.db.tournaments, key = { it.id }) { t ->
-                    GlassCard {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(t.title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                Text("${t.map} • ${t.mode} • ₹${t.entryFee.toInt()} / Prize ₹${t.prizePool.toInt()}", color = MoonColors.TextMuted, fontSize = 11.sp)
+                "tournaments" -> {
+                    if (state.db.tournaments.isNotEmpty()) {
+                        item {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("${state.db.tournaments.size} Tournaments", color = MoonColors.TextMuted, fontSize = 12.sp)
+                                OutlinedButton(
+                                    onClick = { confirmDeleteAll = true },
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Text("Delete All", color = MoonColors.Rose, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                }
                             }
-                            Text("DELETE", color = MoonColors.Rose, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.clickable {
-                                vm.deleteTournament(t.id)
-                            })
+                        }
+                    }
+                    items(state.db.tournaments, key = { it.id }) { t ->
+                        GlassCard {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(t.title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                    Text("${t.map} • ${t.mode} • ₹${t.entryFee.toInt()} / Prize ₹${t.prizePool.toInt()}", color = MoonColors.TextMuted, fontSize = 11.sp)
+                                }
+                                Text("DELETE", color = MoonColors.Rose, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.clickable {
+                                    vm.deleteTournament(t.id)
+                                })
+                            }
                         }
                     }
                 }
@@ -113,16 +134,39 @@ fun AdminScreen(vm: MoonViewModel, state: UiState) {
                 }
 
                 "users" -> items(state.db.users, key = { it.id }) { u ->
-                    GlassCard {
-                        Text("${u.name} (${u.username})", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text("Dep: ₹${u.depositBalance.toInt()} • Win: ₹${u.winningBalance.toInt()} • UID: ${u.ffUid}", color = MoonColors.TextMuted, fontSize = 11.sp)
-                        Spacer(Modifier.height(6.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = { vm.adjustBalance(u.id, winning = true, delta = 100.0) }) {
-                                Text("+₹100 Win", color = MoonColors.Emerald, fontSize = 11.sp)
+                    GlassCard(
+                        borderColor = if (u.isBlocked) MoonColors.Rose.copy(0.55f) else Color.White.copy(0.11f)
+                    ) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("${u.name} (${u.username})", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text("Dep: ₹${u.depositBalance.toInt()} • Win: ₹${u.winningBalance.toInt()} • UID: ${u.ffUid}", color = MoonColors.TextMuted, fontSize = 11.sp)
                             }
-                            OutlinedButton(onClick = { vm.adjustBalance(u.id, winning = false, delta = 100.0) }) {
-                                Text("+₹100 Dep", color = MoonColors.Cyan, fontSize = 11.sp)
+                            if (u.isBlocked) StatusPill("blocked")
+                            else if (u.role == "admin") StatusPill("admin")
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(
+                                onClick = { balanceTargetUser = u },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Text("Add / Remove ₹", color = MoonColors.Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
+                            if (u.role != "admin") {
+                                OutlinedButton(
+                                    onClick = { vm.setUserBlocked(u.id, !u.isBlocked) },
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Text(
+                                        if (u.isBlocked) "Unblock" else "Block User",
+                                        color = if (u.isBlocked) MoonColors.Emerald else MoonColors.Rose,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
                             }
                         }
                     }
@@ -225,6 +269,89 @@ fun AdminScreen(vm: MoonViewModel, state: UiState) {
                 }, Modifier.width(110.dp), gold = true)
             },
             dismissButton = { TextButton(onClick = { showCreate = false }) { Text("Cancel", color = MoonColors.TextMuted) } }
+        )
+    }
+
+    if (confirmDeleteAll) {
+        AlertDialog(
+            onDismissRequest = { confirmDeleteAll = false },
+            containerColor = MoonColors.GlassStrong,
+            title = { Text("Delete ALL Tournaments?", color = MoonColors.Rose, fontWeight = FontWeight.Bold) },
+            text = { Text("This will permanently remove all ${state.db.tournaments.size} tournaments.", color = Color.White, fontSize = 12.5.sp) },
+            confirmButton = {
+                OutlinedButton(onClick = {
+                    vm.deleteAllTournaments()
+                    confirmDeleteAll = false
+                }) { Text("Delete All", color = MoonColors.Rose, fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDeleteAll = false }) { Text("Cancel", color = MoonColors.TextMuted) }
+            }
+        )
+    }
+
+    balanceTargetUser?.let { target ->
+        var amountStr by remember(target.id) { mutableStateOf("") }
+        var isWinning by remember(target.id) { mutableStateOf(false) }
+        AlertDialog(
+            onDismissRequest = { balanceTargetUser = null },
+            containerColor = MoonColors.GlassStrong,
+            title = { Text("Wallet: ${target.name}", color = Color.White, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        "Deposit: ₹${target.depositBalance.toInt()}  •  Winning: ₹${target.winningBalance.toInt()}",
+                        color = MoonColors.TextSoft,
+                        fontSize = 12.sp
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(false to "Deposit Bal", true to "Winning Bal").forEach { (win, label) ->
+                            val active = isWinning == win
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (active) MoonColors.Cyan.copy(0.22f) else Color.White.copy(0.06f))
+                                    .clickable { isWinning = win }
+                                    .padding(vertical = 8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(label, color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                    MoonTextField(amountStr, { amountStr = it.filter { ch -> ch.isDigit() || ch == '.' } }, "Amount (₹)")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GlowButton(
+                            text = "+ Add",
+                            modifier = Modifier.weight(1f).height(40.dp),
+                            onClick = {
+                                val amt = amountStr.toDoubleOrNull() ?: 0.0
+                                if (amt > 0) {
+                                    vm.adjustBalance(target.id, winning = isWinning, delta = amt)
+                                    balanceTargetUser = null
+                                }
+                            }
+                        )
+                        GlowButton(
+                            text = "- Remove",
+                            gold = true,
+                            modifier = Modifier.weight(1f).height(40.dp),
+                            onClick = {
+                                val amt = amountStr.toDoubleOrNull() ?: 0.0
+                                if (amt > 0) {
+                                    vm.adjustBalance(target.id, winning = isWinning, delta = -amt)
+                                    balanceTargetUser = null
+                                }
+                            }
+                        )
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { balanceTargetUser = null }) { Text("Close", color = MoonColors.TextMuted) }
+            }
         )
     }
 }

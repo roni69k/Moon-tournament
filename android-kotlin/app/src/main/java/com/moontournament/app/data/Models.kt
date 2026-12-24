@@ -20,6 +20,7 @@ data class User(
     val role: String = "player",
     val depositBalance: Double = 0.0,
     val winningBalance: Double = 0.0,
+    val isBlocked: Boolean = false,
     val createdAt: String = ""
 ) {
     val totalBalance: Double get() = depositBalance + winningBalance

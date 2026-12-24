@@ -85,6 +85,10 @@
 
     container.innerHTML = `
       <div class="panel-card table-wrap">
+        <div class="panel-header-row" style="margin-bottom:10px;">
+          <span class="muted small">${list.length} Tournaments</span>
+          <button type="button" class="btn btn-sm btn-danger" id="admin-delete-all-t">Delete All Tournaments</button>
+        </div>
         <table class="data-table">
           <thead>
             <tr>
@@ -124,6 +128,16 @@
       </div>
     `;
 
+    const delAllBtn = document.getElementById('admin-delete-all-t');
+    if (delAllBtn) {
+      delAllBtn.addEventListener('click', () => {
+        if (!confirm(`Delete ALL ${list.length} tournaments? This cannot be undone.`)) return;
+        window.MoonDB.deleteAllTournaments();
+        window.MoonApp.toast('All tournaments deleted!', 'info');
+        render();
+        window.MoonApp.refreshAll();
+      });
+    }
     container.querySelectorAll('[data-edit-t]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const found = window.MoonDB.getTournaments().find((x) => x.id === btn.getAttribute('data-edit-t'));
@@ -150,6 +164,10 @@
 
     container.innerHTML = `
       <div class="panel-card table-wrap">
+        <div class="panel-header-row" style="margin-bottom:10px;">
+          <span class="muted small">${list.length} Tournaments</span>
+          <button type="button" class="btn btn-sm btn-danger" id="admin-delete-all-t">Delete All Tournaments</button>
+        </div>
         <table class="data-table">
           <thead>
             <tr>
@@ -231,6 +249,10 @@
 
     container.innerHTML = `
       <div class="panel-card table-wrap">
+        <div class="panel-header-row" style="margin-bottom:10px;">
+          <span class="muted small">${list.length} Tournaments</span>
+          <button type="button" class="btn btn-sm btn-danger" id="admin-delete-all-t">Delete All Tournaments</button>
+        </div>
         <table class="data-table">
           <thead>
             <tr>
@@ -295,6 +317,10 @@
     const users = window.MoonDB.getUsers();
     container.innerHTML = `
       <div class="panel-card table-wrap">
+        <div class="panel-header-row" style="margin-bottom:10px;">
+          <span class="muted small">${list.length} Tournaments</span>
+          <button type="button" class="btn btn-sm btn-danger" id="admin-delete-all-t">Delete All Tournaments</button>
+        </div>
         <table class="data-table">
           <thead>
             <tr>
@@ -309,15 +335,19 @@
           <tbody>
             ${users.map((u) => `
               <tr>
-                <td><strong>${esc(u.name)}</strong> <span class="badge ${u.role === 'admin' ? 'badge-pending' : 'badge-mode'}">${esc(u.role)}</span></td>
+                <td><strong>${esc(u.name)}</strong> <span class="badge ${u.isBlocked ? 'badge-rejected' : (u.role === 'admin' ? 'badge-pending' : 'badge-mode')}">${u.isBlocked ? 'BLOCKED' : esc(u.role)}</span></td>
                 <td>${esc(u.username)}</td>
                 <td><code>${esc(u.ffUid)}</code></td>
                 <td>₹${Number(u.depositBalance).toFixed(2)}</td>
                 <td style="color:#6EE7B7">₹${Number(u.winningBalance).toFixed(2)}</td>
                 <td>
                   <div class="action-group">
-                    <button type="button" class="btn btn-sm btn-success" data-add-win="${esc(u.id)}">+₹100 Win</button>
-                    <button type="button" class="btn btn-sm btn-ghost" data-add-dep="${esc(u.id)}">+₹100 Dep</button>
+                    <input type="number" class="inline-input" style="width:74px;" id="adj-amt-${esc(u.id)}" placeholder="₹ Amt" value="100" />
+                    <button type="button" class="btn btn-sm btn-success" data-add-win="${esc(u.id)}">+Win</button>
+                    <button type="button" class="btn btn-sm btn-danger" data-rem-win="${esc(u.id)}">-Win</button>
+                    <button type="button" class="btn btn-sm btn-ghost" data-add-dep="${esc(u.id)}">+Dep</button>
+                    <button type="button" class="btn btn-sm btn-danger" data-rem-dep="${esc(u.id)}">-Dep</button>
+                    ${u.role !== 'admin' ? `<button type="button" class="btn btn-sm ${u.isBlocked ? 'btn-success' : 'btn-danger'}" data-toggle-block="${esc(u.id)}" data-blocked="${u.isBlocked ? '1' : '0'}">${u.isBlocked ? 'Unblock' : 'Block'}</button>` : ''}
                   </div>
                 </td>
               </tr>
@@ -327,18 +357,61 @@
       </div>
     `;
 
+    function getAdjAmt(id) {
+      const el = document.getElementById(`adj-amt-${id}`);
+      const val = Number(el ? el.value : 0);
+      return Number.isFinite(val) && val > 0 ? val : 0;
+    }
     container.querySelectorAll('[data-add-win]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        window.MoonDB.adjustUserBalance(btn.getAttribute('data-add-win'), 'winningBalance', 100);
-        window.MoonApp.toast('Added ₹100 to winning balance.', 'success');
+        const id = btn.getAttribute('data-add-win');
+        const amt = getAdjAmt(id);
+        if (!amt) return window.MoonApp.toast('Enter valid amount.', 'error');
+        window.MoonDB.adjustUserBalance(id, 'winningBalance', amt);
+        window.MoonApp.toast(`Added ₹${amt} to winning balance.`, 'success');
+        render();
+        window.MoonApp.refreshAll();
+      });
+    });
+    container.querySelectorAll('[data-rem-win]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-rem-win');
+        const amt = getAdjAmt(id);
+        if (!amt) return window.MoonApp.toast('Enter valid amount.', 'error');
+        window.MoonDB.adjustUserBalance(id, 'winningBalance', -amt);
+        window.MoonApp.toast(`Removed ₹${amt} from winning balance.`, 'info');
         render();
         window.MoonApp.refreshAll();
       });
     });
     container.querySelectorAll('[data-add-dep]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        window.MoonDB.adjustUserBalance(btn.getAttribute('data-add-dep'), 'depositBalance', 100);
-        window.MoonApp.toast('Added ₹100 to deposit balance.', 'success');
+        const id = btn.getAttribute('data-add-dep');
+        const amt = getAdjAmt(id);
+        if (!amt) return window.MoonApp.toast('Enter valid amount.', 'error');
+        window.MoonDB.adjustUserBalance(id, 'depositBalance', amt);
+        window.MoonApp.toast(`Added ₹${amt} to deposit balance.`, 'success');
+        render();
+        window.MoonApp.refreshAll();
+      });
+    });
+    container.querySelectorAll('[data-rem-dep]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-rem-dep');
+        const amt = getAdjAmt(id);
+        if (!amt) return window.MoonApp.toast('Enter valid amount.', 'error');
+        window.MoonDB.adjustUserBalance(id, 'depositBalance', -amt);
+        window.MoonApp.toast(`Removed ₹${amt} from deposit balance.`, 'info');
+        render();
+        window.MoonApp.refreshAll();
+      });
+    });
+    container.querySelectorAll('[data-toggle-block]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-toggle-block');
+        const currentlyBlocked = btn.getAttribute('data-blocked') === '1';
+        window.MoonDB.setUserBlocked(id, !currentlyBlocked);
+        window.MoonApp.toast(!currentlyBlocked ? 'User blocked!' : 'User unblocked!', !currentlyBlocked ? 'info' : 'success');
         render();
         window.MoonApp.refreshAll();
       });

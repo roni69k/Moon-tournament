@@ -88,6 +88,18 @@ class MoonViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val res = MoonRepository.fetchDb()
             res.onSuccess { fetched ->
+                val curId = _state.value.currentUserId
+                val curUser = fetched.users.find { it.id == curId }
+                if (curUser != null && curUser.isBlocked && curUser.role != "admin") {
+                    prefs.edit().remove("user_id").apply()
+                    _state.value = _state.value.copy(
+                        db = fetched,
+                        currentUserId = null,
+                        activeTab = "home",
+                        message = "Your account has been blocked by Admin."
+                    )
+                    return@onSuccess
+                }
                 _state.value = _state.value.copy(db = fetched)
                 deliverUnreadNotifications(fetched)
             }
@@ -135,6 +147,10 @@ class MoonViewModel(application: Application) : AndroidViewModel(application) {
             }
             if (requireAdmin && user.role != "admin") {
                 _state.value = _state.value.copy(isLoading = false, message = "Admin account required.")
+                return@launch
+            }
+            if (user.isBlocked && user.role != "admin") {
+                _state.value = _state.value.copy(isLoading = false, message = "Your account has been blocked by Admin.")
                 return@launch
             }
             prefs.edit().putString("user_id", user.id).apply()
@@ -352,6 +368,31 @@ class MoonViewModel(application: Application) : AndroidViewModel(application) {
             val updated = fetched.copy(tournaments = fetched.tournaments.filterNot { it.id == id })
             MoonRepository.saveDb(updated)
             _state.value = _state.value.copy(db = updated, message = "Tournament deleted.")
+        }
+    }
+
+    fun deleteAllTournaments() {
+        viewModelScope.launch {
+            val fetched = MoonRepository.fetchDb().getOrElse { _state.value.db }
+            val updated = fetched.copy(tournaments = emptyList())
+            MoonRepository.saveDb(updated)
+            _state.value = _state.value.copy(db = updated, message = "All tournaments deleted!")
+        }
+    }
+
+    fun setUserBlocked(userId: String, blocked: Boolean) {
+        viewModelScope.launch {
+            val fetched = MoonRepository.fetchDb().getOrElse { _state.value.db }
+            val updated = fetched.copy(
+                users = fetched.users.map {
+                    if (it.id == userId && it.role != "admin") it.copy(isBlocked = blocked) else it
+                }
+            )
+            MoonRepository.saveDb(updated)
+            _state.value = _state.value.copy(
+                db = updated,
+                message = if (blocked) "User blocked!" else "User unblocked!"
+            )
         }
     }
 

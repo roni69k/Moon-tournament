@@ -360,6 +360,9 @@
       (u) => u.username.toLowerCase() === uName && u.password === password
     );
     if (!user) return { ok: false, error: 'Invalid username/phone or password.' };
+    if (user.isBlocked && user.role !== 'admin') {
+      return { ok: false, error: 'Your account has been blocked by Admin.' };
+    }
     localStorage.setItem(SESSION_KEY, user.id);
     return { ok: true, user };
   }
@@ -437,6 +440,21 @@
     const db = load();
     db.tournaments = db.tournaments.filter((t) => t.id !== id);
     save();
+  }
+
+  function deleteAllTournaments() {
+    const db = load();
+    db.tournaments = [];
+    save();
+  }
+
+  function setUserBlocked(userId, blocked) {
+    const db = load();
+    const u = db.users.find((x) => x.id === userId);
+    if (!u || u.role === 'admin') return { ok: false };
+    u.isBlocked = Boolean(blocked);
+    save();
+    return { ok: true, user: u };
   }
 
   function joinTournament(tourneyId, userId) {
@@ -757,6 +775,8 @@
     getTournaments,
     saveTournament,
     deleteTournament,
+    deleteAllTournaments,
+    setUserBlocked,
     joinTournament,
     requestDeposit,
     requestWithdraw,

@@ -364,6 +364,15 @@
     const authScreen = document.getElementById('auth-screen');
     const mainShell = document.getElementById('main-shell');
 
+    if (user && user.isBlocked && user.role !== 'admin') {
+      window.MoonDB.logout();
+      toast('Your account has been blocked by Admin.', 'error');
+      authScreen.classList.remove('hidden');
+      mainShell.classList.add('hidden');
+      window.MoonI18n.applyTranslations();
+      return;
+    }
+
     if (!user) {
       authScreen.classList.remove('hidden');
       mainShell.classList.add('hidden');
