@@ -320,6 +320,8 @@
   function openDepositModal() {
     const s = window.MoonDB.getSettings();
     document.getElementById('cfg-upi-display').textContent = s.upiId;
+    const qrImg = document.getElementById('cfg-upi-qr-img');
+    if (qrImg) qrImg.src = s.upiQrBase64 || 'assets/upi_qr.jpg';
     document.getElementById('cfg-usdt-display').textContent = s.usdtAddress;
     document.getElementById('dep-usdt-rate-hint').textContent = `1 USDT ≈ ₹${s.usdtRateInr}`;
     document.getElementById('deposit-modal').classList.remove('hidden');

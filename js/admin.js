@@ -432,6 +432,19 @@
               <input type="text" id="set-upi" value="${esc(s.upiId)}" required />
             </div>
             <div class="form-group">
+              <label>UPI QR Code Image</label>
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <img id="set-qr-preview" src="${s.upiQrBase64 || 'assets/upi_qr.jpg'}" alt="QR Preview" style="width:92px;height:auto;border-radius:10px;background:#fff;padding:4px;" />
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+                    Upload New QR
+                    <input type="file" id="set-qr-upload" accept="image/*" style="display:none;" />
+                  </label>
+                  <button type="button" class="btn btn-danger btn-sm" id="set-qr-reset">Reset Default QR</button>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
               <label>Deposit USDT TRC20 Address</label>
               <input type="text" id="set-usdt" value="${esc(s.usdtAddress)}" required />
             </div>
@@ -506,10 +519,46 @@
       </div>
     `;
 
+    let pendingQrBase64 = s.upiQrBase64 || '';
+    const qrUpload = document.getElementById('set-qr-upload');
+    const qrPreview = document.getElementById('set-qr-preview');
+    const qrReset = document.getElementById('set-qr-reset');
+    if (qrUpload) {
+      qrUpload.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 520;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            pendingQrBase64 = canvas.toDataURL('image/jpeg', 0.78);
+            if (qrPreview) qrPreview.src = pendingQrBase64;
+            window.MoonApp.toast('QR ready — click Save Settings!', 'info');
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    if (qrReset) {
+      qrReset.addEventListener('click', () => {
+        pendingQrBase64 = '';
+        if (qrPreview) qrPreview.src = 'assets/upi_qr.jpg';
+        window.MoonApp.toast('Reset to default QR — click Save Settings!', 'info');
+      });
+    }
+
     document.getElementById('admin-settings-form').addEventListener('submit', (e) => {
       e.preventDefault();
       window.MoonDB.updateSettings({
         upiId: document.getElementById('set-upi').value.trim(),
+        upiQrBase64: pendingQrBase64,
         usdtAddress: document.getElementById('set-usdt').value.trim(),
         usdtRateInr: Number(document.getElementById('set-rate').value) || 84,
         usdtFeePercent: Number(document.getElementById('set-fee').value) || 2,

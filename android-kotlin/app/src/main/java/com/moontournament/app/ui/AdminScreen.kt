@@ -2,6 +2,12 @@ package com.moontournament.app.ui
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Base64
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import java.io.ByteArrayOutputStream
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -49,7 +55,8 @@ fun AdminScreen(vm: MoonViewModel, state: UiState) {
                 "deposits" to "Deposits",
                 "withdrawals" to "Withdraws",
                 "users" to "Users",
-                "notify" to "Notify"
+                "notify" to "Notify",
+                "settings" to "QR / UPI"
             ).forEach { (key, label) ->
                 val active = tab == key
                 Box(
@@ -189,6 +196,84 @@ fun AdminScreen(vm: MoonViewModel, state: UiState) {
                                 }
                             }
                         }
+                    }
+                }
+
+                "settings" -> item {
+                    val context = LocalContext.current
+                    val s = state.db.settings
+                    var upiId by remember(s.upiId) { mutableStateOf(s.upiId) }
+                    var qrBase64 by remember(s.upiQrBase64) { mutableStateOf(s.upiQrBase64) }
+                    var usdtAddr by remember(s.usdtAddress) { mutableStateOf(s.usdtAddress) }
+                    var announcement by remember(s.announcement) { mutableStateOf(s.announcement) }
+
+                    val pickQr = rememberLauncherForActivityResult(
+                        contract = ActivityResultContracts.GetContent()
+                    ) { uri ->
+                        if (uri != null) {
+                            try {
+                                val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                                if (bytes != null) {
+                                    val orig = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                                    val maxDim = 520
+                                    val scale = minOf(1f, maxDim.toFloat() / maxOf(orig.width, orig.height))
+                                    val resized = if (scale < 1f) {
+                                        Bitmap.createScaledBitmap(orig, (orig.width * scale).toInt(), (orig.height * scale).toInt(), true)
+                                    } else orig
+                                    val out = ByteArrayOutputStream()
+                                    resized.compress(Bitmap.CompressFormat.JPEG, 78, out)
+                                    qrBase64 = "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+                                }
+                            } catch (_: Exception) { }
+                        }
+                    }
+
+                    GlassCard(borderColor = MoonColors.Cyan.copy(0.4f)) {
+                        Text("Payment Settings & UPI QR", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Spacer(Modifier.height(10.dp))
+                        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            UpiQrPreview(qrBase64)
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(
+                                onClick = { pickQr.launch("image/*") },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Text("Upload New QR", color = MoonColors.Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
+                            if (qrBase64.isNotBlank()) {
+                                OutlinedButton(
+                                    onClick = { qrBase64 = "" },
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Text("Reset QR", color = MoonColors.Rose, fontSize = 11.sp)
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        MoonTextField(upiId, { upiId = it }, "UPI ID")
+                        Spacer(Modifier.height(8.dp))
+                        MoonTextField(usdtAddr, { usdtAddr = it }, "USDT TRC20 Deposit Address")
+                        Spacer(Modifier.height(8.dp))
+                        MoonTextField(announcement, { announcement = it }, "Home Announcement Banner")
+                        Spacer(Modifier.height(12.dp))
+                        GlowButton(
+                            text = "Save Payment Settings",
+                            gold = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = {
+                                vm.updateSettings(
+                                    s.copy(
+                                        upiId = upiId.trim(),
+                                        upiQrBase64 = qrBase64,
+                                        usdtAddress = usdtAddr.trim(),
+                                        announcement = announcement.trim()
+                                    )
+                                )
+                            }
+                        )
                     }
                 }
 

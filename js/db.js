@@ -17,7 +17,8 @@
   function getSeedData() {
     return {
       settings: {
-        upiId: 'moontournament@upi',
+        upiId: 'BHARATPE2N0P0P1H6R03068@unitype',
+        upiQrBase64: '',
         usdtAddress: 'TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE',
         usdtRateInr: 84,
         usdtFeePercent: 2,

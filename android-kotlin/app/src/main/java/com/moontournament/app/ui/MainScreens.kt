@@ -1,5 +1,10 @@
 package com.moontournament.app.ui
 
+import android.graphics.BitmapFactory
+import android.util.Base64
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -597,6 +602,41 @@ fun WalletScreen(vm: MoonViewModel, state: UiState) {
 }
 
 @Composable
+fun UpiQrPreview(base64: String, modifier: Modifier = Modifier) {
+    val bmp = remember(base64) {
+        if (base64.isBlank()) null
+        else try {
+            val clean = base64.substringAfter("base64,", base64)
+            val bytes = Base64.decode(clean, Base64.DEFAULT)
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        } catch (_: Exception) { null }
+    }
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color.White)
+            .padding(6.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        if (bmp != null) {
+            Image(
+                bitmap = bmp.asImageBitmap(),
+                contentDescription = "UPI QR",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(180.dp)
+            )
+        } else {
+            Image(
+                painter = painterResource(R.drawable.upi_qr_default),
+                contentDescription = "UPI QR",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(180.dp)
+            )
+        }
+    }
+}
+
+@Composable
 private fun DepositDialog(state: UiState, onDismiss: () -> Unit, onSubmit: (String, Double, String) -> Unit) {
     val clipboard = LocalClipboardManager.current
     var method by remember { mutableStateOf("upi") }
@@ -608,7 +648,11 @@ private fun DepositDialog(state: UiState, onDismiss: () -> Unit, onSubmit: (Stri
         containerColor = MoonColors.GlassStrong,
         title = { Text("Deposit Funds", color = Color.White, fontWeight = FontWeight.Bold) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("upi" to "UPI", "usdt" to "USDT TRC20").forEach { (k, label) ->
                         Box(
@@ -621,6 +665,9 @@ private fun DepositDialog(state: UiState, onDismiss: () -> Unit, onSubmit: (Stri
                             contentAlignment = Alignment.Center
                         ) { Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                     }
+                }
+                if (method == "upi") {
+                    UpiQrPreview(state.db.settings.upiQrBase64)
                 }
                 val payTarget = if (method == "upi") state.db.settings.upiId else state.db.settings.usdtAddress
                 Row(

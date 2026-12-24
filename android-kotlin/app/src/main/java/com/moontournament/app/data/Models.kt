@@ -1,7 +1,8 @@
 package com.moontournament.app.data
 
 data class AppSettings(
-    val upiId: String = "moontournament@upi",
+    val upiId: String = "BHARATPE2N0P0P1H6R03068@unitype",
+    val upiQrBase64: String = "",
     val usdtAddress: String = "TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE",
     val usdtRateInr: Double = 84.0,
     val usdtFeePercent: Double = 2.0,

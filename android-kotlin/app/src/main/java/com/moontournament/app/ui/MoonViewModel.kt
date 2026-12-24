@@ -510,5 +510,17 @@ class MoonViewModel(application: Application) : AndroidViewModel(application) {
             _state.value = _state.value.copy(db = updated, message = "Balance updated!")
         }
     }
+
+    fun updateSettings(settings: AppSettings) {
+        viewModelScope.launch {
+            val fetched = MoonRepository.fetchDb().getOrElse { _state.value.db }
+            val updated = fetched.copy(settings = settings)
+            val res = MoonRepository.saveDb(updated)
+            _state.value = _state.value.copy(
+                db = updated,
+                message = if (res.isSuccess) "Payment settings & QR saved!" else "Save failed."
+            )
+        }
+    }
 }
 

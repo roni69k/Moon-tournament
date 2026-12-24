@@ -76,7 +76,8 @@ object MoonRepository {
     private fun parseDb(obj: JSONObject): DbState {
         val sObj = obj.optJSONObject("settings") ?: JSONObject()
         val settings = AppSettings(
-            upiId = sObj.optString("upiId", "moontournament@upi"),
+            upiId = sObj.optString("upiId", "BHARATPE2N0P0P1H6R03068@unitype"),
+            upiQrBase64 = sObj.optString("upiQrBase64", ""),
             usdtAddress = sObj.optString("usdtAddress", "TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE"),
             usdtRateInr = sObj.optDouble("usdtRateInr", 84.0),
             usdtFeePercent = sObj.optDouble("usdtFeePercent", 2.0),
@@ -203,6 +204,7 @@ object MoonRepository {
             "settings",
             JSONObject().apply {
                 put("upiId", state.settings.upiId)
+                put("upiQrBase64", state.settings.upiQrBase64)
                 put("usdtAddress", state.settings.usdtAddress)
                 put("usdtRateInr", state.settings.usdtRateInr)
                 put("usdtFeePercent", state.settings.usdtFeePercent)
