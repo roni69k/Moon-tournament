@@ -679,18 +679,34 @@ input:focus, select:focus, textarea:focus {
     var(--inner-sheen);
 }
 .t-card-banner {
-  padding: 13px 15px;
-  background: linear-gradient(135deg, rgba(0, 229, 255, 0.14), rgba(0, 0, 0, 0.18));
-  border-bottom: 1px solid var(--rim);
+  padding: 16px 15px 14px;
+  min-height: 118px;
+  background-color: #050814;
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, rgba(5, 8, 20, 0.90) 100%), url('assets/banners/banner_bermuda.jpg');
+  background-size: cover;
+  background-position: center;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.4);
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 10px;
 }
-.t-card-banner.map-Purgatory { background: linear-gradient(135deg, rgba(167, 139, 250, 0.2), rgba(0, 0, 0, 0.18)); }
-.t-card-banner.map-Kalahari  { background: linear-gradient(135deg, rgba(255, 209, 102, 0.18), rgba(0, 0, 0, 0.18)); }
-.t-card-banner.map-Alpine    { background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(0, 0, 0, 0.18)); }
-.t-card-banner.map-Nexterra  { background: linear-gradient(135deg, rgba(0, 245, 160, 0.16), rgba(0, 0, 0, 0.18)); }
+.t-card-banner.map-Purgatory {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, rgba(5, 8, 20, 0.90) 100%), url('assets/banners/banner_purgatory.jpg');
+  border-bottom-color: rgba(167, 139, 250, 0.45);
+}
+.t-card-banner.map-Kalahari {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, rgba(5, 8, 20, 0.90) 100%), url('assets/banners/banner_kalahari.jpg');
+  border-bottom-color: rgba(255, 209, 102, 0.45);
+}
+.t-card-banner.map-Alpine {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, rgba(5, 8, 20, 0.90) 100%), url('assets/banners/banner_alpine.jpg');
+  border-bottom-color: rgba(56, 189, 248, 0.45);
+}
+.t-card-banner.map-Nexterra {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, rgba(5, 8, 20, 0.90) 100%), url('assets/banners/banner_nexterra.jpg');
+  border-bottom-color: rgba(0, 245, 160, 0.45);
+}
 
 .t-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
 .badge {

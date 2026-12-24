@@ -1,5 +1,6 @@
 package com.moontournament.app.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,16 +13,36 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.moontournament.app.R
 import com.moontournament.app.data.I18n
 import com.moontournament.app.data.Tournament
 import java.util.Locale
+
+private fun mapBannerRes(map: String): Int = when (map.lowercase(Locale.US)) {
+    "purgatory" -> R.drawable.banner_purgatory
+    "kalahari" -> R.drawable.banner_kalahari
+    "alpine" -> R.drawable.banner_alpine
+    "nexterra" -> R.drawable.banner_nexterra
+    else -> R.drawable.banner_bermuda
+}
+
+private fun mapAccentColor(map: String): Color = when (map.lowercase(Locale.US)) {
+    "purgatory" -> Color(0xFFA78BFA)
+    "kalahari" -> Color(0xFFFFC845)
+    "alpine" -> Color(0xFF38BDF8)
+    "nexterra" -> Color(0xFF00F5A0)
+    else -> Color(0xFF00E5FF)
+}
 
 @Composable
 fun HomeScreen(vm: MoonViewModel, state: UiState) {
@@ -299,60 +320,98 @@ private fun TournamentCard(
     val left = (t.maxSlots - t.joinedUsers.size).coerceAtLeast(0)
     val progress = (t.joinedUsers.size.toFloat() / t.maxSlots.coerceAtLeast(1)).coerceIn(0f, 1f)
 
-    // Exact colored map header banners from browser v1.0.1
-    val bannerTint = when (t.map) {
-        "Purgatory" -> Color(0xFF8B5CF6).copy(alpha = 0.24f)
-        "Kalahari" -> Color(0xFFF59E0B).copy(alpha = 0.22f)
-        "Alpine" -> Color(0xFF0EA5E9).copy(alpha = 0.24f)
-        "Nexterra" -> Color(0xFF10B981).copy(alpha = 0.22f)
-        else -> Color(0xFF38BDF8).copy(alpha = 0.18f) // Bermuda
-    }
-
-    val shape = RoundedCornerShape(18.dp)
+    val accent = mapAccentColor(t.map)
+    val shape = RoundedCornerShape(20.dp)
+    val rimBrush = Brush.linearGradient(
+        listOf(Color.White.copy(0.28f), accent.copy(0.45f), Color.White.copy(0.10f))
+    )
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .shadow(14.dp, shape, ambientColor = accent.copy(0.42f), spotColor = accent.copy(0.42f))
             .clip(shape)
-            .background(Color(0xFF121626).copy(alpha = 0.62f))
-            .border(1.dp, Color.White.copy(0.11f), shape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color.White.copy(0.07f), Color(0xFF080C18).copy(0.68f))
+                )
+            )
+            .border(1.dp, rimBrush, shape)
     ) {
-        // Colored Map Header Banner
-        Row(
+        // Full-bleed HD Esports Map Banner with crisp glass overlay
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Brush.linearGradient(listOf(bannerTint, Color(0xFF0F172A).copy(alpha = 0.45f))))
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top
+                .height(142.dp)
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Image(
+                painter = painterResource(mapBannerRes(t.map)),
+                contentDescription = t.map,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+            // Soft dark gradient scrim so text pops clearly
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.Black.copy(alpha = 0.25f),
+                                Color(0xFF050814).copy(alpha = 0.45f),
+                                Color(0xFF050814).copy(alpha = 0.90f)
+                            )
+                        )
+                    )
+            )
+            // Top Row: Badges + Entry Fee Pill
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.TopStart)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
+            ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     StatusPill(t.status)
                     StatusPill(t.mode)
                     if (isJoined) StatusPill("joined")
                 }
-                Spacer(Modifier.height(6.dp))
-                Text(t.title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text("${t.map} • ${t.startTime.take(16).replace("T", " ")}", color = MoonColors.TextMuted, fontSize = 11.sp)
+                Box(
+                    modifier = Modifier
+                        .shadow(8.dp, RoundedCornerShape(999.dp), ambientColor = MoonColors.Gold, spotColor = MoonColors.Gold)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(Color.Black.copy(0.55f))
+                        .border(1.dp, MoonColors.Gold.copy(0.65f), RoundedCornerShape(999.dp))
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        if (t.entryFee <= 0.0) I18n.t(lang, "free") else "₹${t.entryFee.toInt()}",
+                        color = Color(0xFFFFEAA7),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.5.sp
+                    )
+                }
             }
-            Box(
+            // Bottom Row: Title + Map/Time
+            Column(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(MoonColors.Gold.copy(0.14f))
-                    .border(1.dp, MoonColors.Gold.copy(0.38f), RoundedCornerShape(999.dp))
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                    .fillMaxWidth()
+                    .align(Alignment.BottomStart)
+                    .padding(horizontal = 13.dp, vertical = 10.dp)
             ) {
-                Text(
-                    if (t.entryFee <= 0.0) I18n.t(lang, "free") else "₹${t.entryFee.toInt()}",
-                    color = Color(0xFFFDE68A),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 11.5.sp
-                )
+                Text(t.title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Text("${t.map} • ${t.startTime.take(16).replace("T", " ")}", color = Color.White.copy(0.76f), fontSize = 11.sp)
             }
         }
 
-        // Hairline divider between banner & body
-        HorizontalDivider(color = Color.White.copy(0.09f), thickness = 1.dp)
+        // Hairline glowing accent divider
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(Brush.horizontalGradient(listOf(Color.Transparent, accent.copy(0.65f), Color.Transparent)))
+        )
 
         // Card Body
         Column(modifier = Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
