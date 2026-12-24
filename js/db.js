@@ -422,7 +422,16 @@
     if (data.id) {
       const idx = db.tournaments.findIndex((t) => t.id === data.id);
       if (idx !== -1) {
-        db.tournaments[idx] = { ...db.tournaments[idx], ...data };
+        const previous = db.tournaments[idx];
+        db.tournaments[idx] = { ...previous, ...data };
+        if (previous.status !== 'live' && db.tournaments[idx].status === 'live') {
+          const t = db.tournaments[idx];
+          for (const user of db.users) {
+            if (user.role !== 'admin') {
+              pushUserNotification(user.id, `${t.title} is live! Room ID: ${t.roomId || '—'} | Password: ${t.roomPass || '—'}`, 'info', t.title);
+            }
+          }
+        }
         save();
         return db.tournaments[idx];
       }

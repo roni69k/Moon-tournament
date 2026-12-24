@@ -1,10 +1,9 @@
 backend/.env
 node_modules/
 .DS_Store
-android-kotlin/.gradle/
-android-kotlin/build/
-android-kotlin/app/build/
-android-kotlin/.idea/
-*.iml
+www/
+android/
+android-kotlin/
+
 
 

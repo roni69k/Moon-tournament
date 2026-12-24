@@ -32,9 +32,9 @@
   --text-soft: rgba(255, 255, 255, 0.78);
   --text-muted: rgba(255, 255, 255, 0.48);
 
-  --blur-lg: blur(34px) saturate(210%);
-  --blur-md: blur(22px) saturate(185%);
-  --blur-sm: blur(14px) saturate(160%);
+  --blur-lg: blur(18px) saturate(165%);
+  --blur-md: blur(12px) saturate(150%);
+  --blur-sm: blur(8px) saturate(135%);
 
   --spring: cubic-bezier(0.2, 0.85, 0.25, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -68,27 +68,19 @@ html, body {
   overflow-x: hidden;
 }
 
-/* Vivid floating AMOLED aurora light orbs behind the transparent glass */
+/* Vivid AMOLED aurora light orbs — pre-softened radial gradients for smooth 60fps on Android & desktop */
 #app-bg-glow {
   position: fixed;
-  inset: -20%;
+  inset: 0;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(460px circle at 16% 14%, rgba(0, 229, 255, 0.34), transparent 62%),
-    radial-gradient(480px circle at 84% 20%, rgba(124, 58, 237, 0.32), transparent 62%),
-    radial-gradient(440px circle at 68% 82%, rgba(255, 209, 102, 0.22), transparent 62%),
-    radial-gradient(420px circle at 24% 84%, rgba(0, 245, 160, 0.16), transparent 62%),
+    radial-gradient(65% 48% at 14% 10%, rgba(0, 229, 255, 0.28), transparent 72%),
+    radial-gradient(62% 48% at 88% 18%, rgba(124, 58, 237, 0.26), transparent 72%),
+    radial-gradient(58% 44% at 72% 84%, rgba(255, 209, 102, 0.17), transparent 72%),
+    radial-gradient(52% 42% at 20% 84%, rgba(0, 245, 160, 0.13), transparent 72%),
     #000000;
-  filter: blur(42px);
-  animation: liquidLight 16s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-@keyframes liquidLight {
-  0%   { transform: translate3d(0%, 0%, 0) scale(1) rotate(0deg); }
-  50%  { transform: translate3d(2.5%, -2%, 0) scale(1.06) rotate(2deg); }
-  100% { transform: translate3d(-2%, 2.5%, 0) scale(1.02) rotate(-2deg); }
+  transform: translateZ(0);
 }
 
 ::-webkit-scrollbar { width: 5px; height: 5px; }
@@ -1097,7 +1089,9 @@ input:focus, select:focus, textarea:focus {
   .nav-item svg { width: 18px; height: 18px; }
   .main-content { padding: calc(var(--header-h) + 12px) 12px 92px 12px; }
   .form-row-2, .form-row-3 { grid-template-columns: 1fr; }
-  .brand-name { font-size: 16px; }
-  .lang-switcher { display: none; }
-  .auth-top-bar .lang-switcher { display: inline-flex; }
+  .brand-name { font-size: 14px; }
+  .lang-switcher { display: inline-flex; transform: scale(0.9); transform-origin: right center; }
+  .auth-top-bar .lang-switcher { display: inline-flex; transform: none; }
+  .t-card:hover { transform: none; }
+  .top-header, .app-nav, .modal-dialog { transform: translateZ(0); }
 }

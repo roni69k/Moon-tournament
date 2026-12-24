@@ -1,24 +1,22 @@
 # Moon Tournament
 
-Free Fire Esports tournament web app with a Transparent Glow AMOLED Liquid Glass UI, 3 languages (**English**, **Hindi**, **Bengali**), custom authentication (no Google login), Firebase Realtime Database sync, Admin Panel, and Telegram Bot approval system.
+Unified **Free Fire Esports Tournament App** (Web + Android APK from a single codebase) with a sleek glowing Liquid Glass UI, 3 languages (**English**, **Hindi**, **Bengali**), custom auth (no Google login), Google Cloud Firebase Realtime Database sync, Full Admin Panel, and 24/7 Telegram Bot payment approvals.
 
 ## Features
+- **Single Unified Codebase:** Same crisp UI & features on both **Android APK** (`Moon-Tournament.apk`) and **Web App**.
 - **Custom Auth:** Login, Sign Up, and Admin Login (no Google login).
 - **3 Languages:** English (`EN`), Hindi (`हिं`), Bengali (`বাং`).
-- **Wallet System:**
-  - Deposit via **UPI** or **USDT TRC20**.
+- **HD Map Banners:** Bundled offline banners for Bermuda, Purgatory, Kalahari, Alpine, and Nexterra.
+- **Wallet & Payments:**
+  - Deposit via **UPI (BharatPe QR + editable UPI ID + Admin QR Upload)** or **USDT TRC20**.
   - 4 Withdrawal methods: **UPI**, **Google Play Redeem Code**, **Bank Transfer**, and **USDT TRC20** (`2%` fee calculated live).
-- **Telegram Bot Approvals (`backend/telegram-bot.js`):**
-  - Watches Firebase Realtime Database for new deposits/withdrawals from any device.
-  - Sends inline **Approve** / **Cancel (Not Received)** buttons with completion receipts.
-  - Deduplicated via a separate `/moon_tournament_tg_sent` Firebase node.
-- **Admin Panel:** Create/edit/delete tournaments, manage Room ID/Password, approve deposits/withdrawals, adjust user balances, export/import backups, and configure settings.
+- **24/7 Telegram Bot (`backend/telegram-bot.js`):** Watches Firebase and sends inline **Approve / Cancel** buttons with completion receipts.
+- **Full Admin Control:** Create/Edit tournaments (Date/Time + Room ID at match time), Delete/Delete All, Add/Remove user balance, Block/Unblock users, **Send Notifications** (with native Android status-bar alerts), and QR/UPI settings.
 
-## Deploy Online
-- **Frontend (GitHub Pages / Firebase Hosting / Netlify):**
-  Deploy the root folder. `firebase.json` automatically excludes `backend/`.
-- **Telegram Bot (24/7 on Render.com):**
-  Use `render.yaml` and set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_CHAT_ID`, and `FIREBASE_DB_URL` as environment variables.
+## Deploy
+- **Web:** Auto-deployed to GitHub Pages on push to `main`.
+- **Android APK:** Auto-built via Capacitor + GitHub Actions on `v*` tag push and attached to GitHub Releases.
+- **Telegram Bot:** Hosted 24/7 on Render via `render.yaml`.
 
 > Never commit `backend/.env` — it is ignored by `.gitignore`.
 

@@ -2,7 +2,7 @@ name: Build Android APK
 
 on:
   push:
-    tags: ["v1*"]
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
