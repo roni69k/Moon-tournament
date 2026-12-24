@@ -334,7 +334,7 @@
       const res = await fetch(`${endpoint}${sep}_ts=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
-      if (data && data.users && data.tournaments) {
+      if (data && data.users) {
         cache = normalizeDb(data);
         localStorage.setItem(DB_KEY, JSON.stringify(cache));
         return { ok: true };
@@ -753,10 +753,10 @@
 
   function importJson(jsonStr) {
     const parsed = JSON.parse(jsonStr);
-    if (!parsed || !Array.isArray(parsed.users) || !Array.isArray(parsed.tournaments)) {
+    if (!parsed || !Array.isArray(parsed.users)) {
       throw new Error('Invalid Moon Tournament backup JSON.');
     }
-    cache = parsed;
+    cache = normalizeDb(parsed);
     save();
   }
 
