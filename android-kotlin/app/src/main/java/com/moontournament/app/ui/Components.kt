@@ -1,5 +1,6 @@
 package com.moontournament.app.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -22,45 +25,86 @@ fun AmoledBackground(content: @Composable BoxScope.() -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MoonColors.Black)
-            .background(
-                Brush.radialGradient(
-                    colors = listOf(MoonColors.Cyan.copy(alpha = 0.16f), Color.Transparent),
-                    radius = 750f
-                )
-            )
+            .background(Color.Black)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Transparent,
-                            MoonColors.Violet.copy(alpha = 0.10f),
-                            MoonColors.Gold.copy(alpha = 0.06f)
-                        )
-                    )
+        // Pure GPU radial glow orbs on AMOLED #000000 — ultra vivid & 60/120fps native!
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(MoonColors.Cyan.copy(alpha = 0.34f), Color.Transparent),
+                    center = Offset(size.width * 0.12f, size.height * 0.10f),
+                    radius = size.width * 0.85f
                 ),
-            content = content
-        )
+                center = Offset(size.width * 0.12f, size.height * 0.10f),
+                radius = size.width * 0.85f
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0xFF7C3AED).copy(alpha = 0.32f), Color.Transparent),
+                    center = Offset(size.width * 0.90f, size.height * 0.24f),
+                    radius = size.width * 0.90f
+                ),
+                center = Offset(size.width * 0.90f, size.height * 0.24f),
+                radius = size.width * 0.90f
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(MoonColors.Gold.copy(alpha = 0.22f), Color.Transparent),
+                    center = Offset(size.width * 0.76f, size.height * 0.82f),
+                    radius = size.width * 0.80f
+                ),
+                center = Offset(size.width * 0.76f, size.height * 0.82f),
+                radius = size.width * 0.80f
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(MoonColors.Emerald.copy(alpha = 0.16f), Color.Transparent),
+                    center = Offset(size.width * 0.16f, size.height * 0.86f),
+                    radius = size.width * 0.75f
+                ),
+                center = Offset(size.width * 0.16f, size.height * 0.86f),
+                radius = size.width * 0.75f
+            )
+        }
+        Box(modifier = Modifier.fillMaxSize(), content = content)
     }
 }
 
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
-    borderColor: Color = MoonColors.GlassBorder,
+    borderColor: Color = MoonColors.Cyan.copy(alpha = 0.38f),
     cornerRadius: Dp = 18.dp,
     padding: Dp = 14.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val shape = RoundedCornerShape(cornerRadius)
+    val rimBrush = Brush.linearGradient(
+        colors = listOf(
+            Color.White.copy(alpha = 0.34f),
+            borderColor,
+            MoonColors.Violet.copy(alpha = 0.26f)
+        )
+    )
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(cornerRadius))
-            .background(MoonColors.GlassCard)
-            .border(1.dp, borderColor, RoundedCornerShape(cornerRadius))
+            .shadow(
+                elevation = 14.dp,
+                shape = shape,
+                ambientColor = borderColor,
+                spotColor = borderColor
+            )
+            .clip(shape)
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.10f),
+                        Color(0xFF060A16).copy(alpha = 0.62f)
+                    )
+                )
+            )
+            .border(1.dp, rimBrush, shape)
             .padding(padding),
         content = content
     )
@@ -74,22 +118,35 @@ fun GlowButton(
     gold: Boolean = false,
     enabled: Boolean = true
 ) {
+    val shape = RoundedCornerShape(12.dp)
+    val glowColor = if (gold) MoonColors.Gold else MoonColors.Cyan
     val brush = if (gold) {
-        Brush.linearGradient(listOf(Color(0xFFFFEAA7), Color(0xFFF59E0B)))
+        Brush.linearGradient(listOf(Color(0xFFFFF1B8), Color(0xFFFFC107), Color(0xFFF59E0B)))
     } else {
-        Brush.linearGradient(listOf(MoonColors.Cyan, MoonColors.Indigo))
+        Brush.linearGradient(listOf(Color(0xFF00F0FF), Color(0xFF38BDF8), Color(0xFF7C3AED)))
     }
     Box(
         modifier = modifier
             .height(44.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (enabled) brush else Brush.linearGradient(listOf(Color.DarkGray, Color.DarkGray)))
+            .shadow(
+                elevation = if (enabled) 16.dp else 0.dp,
+                shape = shape,
+                ambientColor = glowColor,
+                spotColor = glowColor
+            )
+            .clip(shape)
+            .background(if (enabled) brush else Brush.linearGradient(listOf(Color(0xFF1F2937), Color(0xFF1F2937))))
+            .border(
+                1.dp,
+                if (enabled) Color.White.copy(alpha = 0.42f) else Color.White.copy(alpha = 0.08f),
+                shape
+            )
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
-            color = if (gold) Color(0xFF160F02) else Color.White,
+            color = if (gold && enabled) Color(0xFF1A1002) else Color.White,
             fontWeight = FontWeight.Bold,
             fontSize = 13.sp
         )
@@ -99,19 +156,21 @@ fun GlowButton(
 @Composable
 fun StatusPill(status: String) {
     val (bg, fg) = when (status.lowercase()) {
-        "live" -> MoonColors.Rose.copy(0.22f) to Color(0xFFFFC2D4)
-        "approved", "joined" -> MoonColors.Emerald.copy(0.2f) to Color(0xFF9FFFD8)
-        "pending" -> MoonColors.Gold.copy(0.2f) to Color(0xFFFFEAA7)
-        "rejected" -> MoonColors.Rose.copy(0.2f) to Color(0xFFFFC2D4)
-        "upcoming" -> MoonColors.Cyan.copy(0.2f) to Color(0xFF9FF3FF)
-        else -> Color.White.copy(0.12f) to Color.LightGray
+        "live" -> MoonColors.Rose.copy(0.28f) to Color(0xFFFFC2D4)
+        "approved", "joined" -> MoonColors.Emerald.copy(0.24f) to Color(0xFF9FFFD8)
+        "pending" -> MoonColors.Gold.copy(0.24f) to Color(0xFFFFEAA7)
+        "rejected" -> MoonColors.Rose.copy(0.24f) to Color(0xFFFFC2D4)
+        "upcoming" -> MoonColors.Cyan.copy(0.24f) to Color(0xFF9FF3FF)
+        else -> Color.White.copy(0.14f) to Color(0xFFE2E8F0)
     }
+    val shape = RoundedCornerShape(999.dp)
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(999.dp))
+            .shadow(6.dp, shape, ambientColor = fg, spotColor = fg)
+            .clip(shape)
             .background(bg)
-            .border(1.dp, fg.copy(alpha = 0.4f), RoundedCornerShape(999.dp))
-            .padding(horizontal = 8.dp, vertical = 3.dp)
+            .border(1.dp, fg.copy(alpha = 0.65f), shape)
+            .padding(horizontal = 9.dp, vertical = 3.dp)
     ) {
         Text(status.uppercase(), color = fg, fontSize = 9.sp, fontWeight = FontWeight.Bold)
     }
@@ -120,11 +179,12 @@ fun StatusPill(status: String) {
 @Composable
 fun LangSwitcher(lang: String, onSelect: (String) -> Unit) {
     val items = listOf("en" to "EN", "hi" to "हिं", "bn" to "বাং")
+    val outer = RoundedCornerShape(10.dp)
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(Color.White.copy(0.06f))
-            .border(1.dp, MoonColors.GlassBorder, RoundedCornerShape(10.dp))
+            .clip(outer)
+            .background(Color.White.copy(0.08f))
+            .border(1.dp, MoonColors.Cyan.copy(0.32f), outer)
             .padding(2.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
@@ -133,7 +193,7 @@ fun LangSwitcher(lang: String, onSelect: (String) -> Unit) {
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .background(if (active) Color.White.copy(0.18f) else Color.Transparent)
+                    .background(if (active) MoonColors.Cyan.copy(0.30f) else Color.Transparent)
                     .clickable { onSelect(code) }
                     .padding(horizontal = 8.dp, vertical = 4.dp)
             ) {
@@ -170,12 +230,11 @@ fun MoonTextField(
         shape = RoundedCornerShape(12.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = MoonColors.Cyan,
-            unfocusedBorderColor = MoonColors.GlassBorder,
-            focusedContainerColor = MoonColors.GlassInput,
-            unfocusedContainerColor = MoonColors.GlassInput,
+            unfocusedBorderColor = Color.White.copy(0.18f),
+            focusedContainerColor = Color.Black.copy(0.55f),
+            unfocusedContainerColor = Color.Black.copy(0.45f),
             focusedTextColor = Color.White,
             unfocusedTextColor = Color.White
         )
     )
 }
-
