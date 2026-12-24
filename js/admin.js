@@ -84,47 +84,37 @@
     }
 
     container.innerHTML = `
-      <div class="panel-card table-wrap">
-        <div class="panel-header-row" style="margin-bottom:10px;">
-          <span class="muted small">${list.length} Tournaments</span>
-          <button type="button" class="btn btn-sm btn-danger" id="admin-delete-all-t">Delete All Tournaments</button>
-        </div>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Tournament</th>
-              <th>Map / Mode</th>
-              <th>Entry / Prize</th>
-              <th>Slots</th>
-              <th>Room ID / Pass</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${list.map((t) => `
-              <tr>
-                <td>
-                  <strong>${esc(t.title)}</strong>
-                  <div class="muted small">${formatDate(t.startTime)}</div>
-                </td>
-                <td>${esc(t.map)} • ${esc(t.mode)}</td>
-                <td>₹${t.entryFee} / <span style="color:#FDE68A">₹${t.prizePool}</span></td>
-                <td>${t.joinedUsers.length}/${t.maxSlots}</td>
-                <td>
-                  ${t.roomId ? `<code>${esc(t.roomId)}</code> / <code>${esc(t.roomPass)}</code>` : '<span class="muted small">Not set</span>'}
-                </td>
-                <td><span class="badge badge-${esc(t.status)}">${esc(t.status)}</span></td>
-                <td>
-                  <div class="action-group">
-                    <button type="button" class="btn btn-sm btn-ghost" data-edit-t="${esc(t.id)}">Edit</button>
-                    <button type="button" class="btn btn-sm btn-danger" data-del-t="${esc(t.id)}">Delete</button>
-                  </div>
-                </td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
+      <div class="admin-list-header">
+        <span class="muted small">${list.length} Tournaments</span>
+        <button type="button" class="btn btn-sm btn-danger" id="admin-delete-all-t">Delete All</button>
+      </div>
+      <div class="admin-card-list">
+        ${list.map((t) => `
+          <div class="admin-item-card">
+            <div class="aic-top">
+              <div class="aic-title-wrap">
+                <div class="t-badges">
+                  <span class="badge badge-${esc(t.status)}">${esc(t.status)}</span>
+                  <span class="badge badge-mode">${esc(t.mode)}</span>
+                  <span class="badge badge-mode">${esc(t.map)}</span>
+                </div>
+                <strong class="aic-title">${esc(t.title)}</strong>
+                <div class="muted small">${formatDate(t.startTime)} • ${t.joinedUsers.length}/${t.maxSlots} slots</div>
+              </div>
+              <div class="aic-amount">
+                <span class="gold-txt">₹${t.prizePool}</span>
+                <small class="muted">Entry ₹${t.entryFee}</small>
+              </div>
+            </div>
+            <div class="aic-meta-row">
+              <span>${t.roomId ? `Room: <code>${esc(t.roomId)}</code> / <code>${esc(t.roomPass || '-')}</code>` : '<span class="muted">Room ID not set yet</span>'}</span>
+            </div>
+            <div class="aic-actions">
+              <button type="button" class="btn btn-sm btn-ghost" data-edit-t="${esc(t.id)}">Edit</button>
+              <button type="button" class="btn btn-sm btn-danger" data-del-t="${esc(t.id)}">Delete</button>
+            </div>
+          </div>
+        `).join('')}
       </div>
     `;
 
@@ -163,41 +153,30 @@
     }
 
     container.innerHTML = `
-      <div class="panel-card table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>User</th>
-              <th>Method</th>
-              <th>Amount</th>
-              <th>UTR / TX Hash</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${deposits.map((tx) => `
-              <tr>
-                <td>
-                  <strong>${esc(userNameById(tx.userId))}</strong>
-                  <div class="muted small">${formatDate(tx.createdAt)}</div>
-                </td>
-                <td>${esc(tx.method.toUpperCase())}</td>
-                <td><strong>₹${Number(tx.amount).toFixed(2)}</strong></td>
-                <td><code>${esc(tx.ref || '-')}</code></td>
-                <td><span class="badge badge-${esc(tx.status)}">${esc(tx.status)}</span></td>
-                <td>
-                  ${tx.status === 'pending' ? `
-                    <div class="action-group">
-                      <button type="button" class="btn btn-sm btn-success" data-dep-approve="${esc(tx.id)}">Approve</button>
-                      <button type="button" class="btn btn-sm btn-danger" data-dep-reject="${esc(tx.id)}">Reject</button>
-                    </div>
-                  ` : '<span class="muted small">Processed</span>'}
-                </td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
+      <div class="admin-card-list">
+        ${deposits.map((tx) => `
+          <div class="admin-item-card">
+            <div class="aic-top">
+              <div class="aic-title-wrap">
+                <strong class="aic-title">${esc(userNameById(tx.userId))}</strong>
+                <div class="muted small">${formatDate(tx.createdAt)} • ${esc(tx.method.toUpperCase())}</div>
+              </div>
+              <div class="aic-amount">
+                <span class="emerald-txt">+₹${Number(tx.amount).toFixed(2)}</span>
+                <span class="badge badge-${esc(tx.status)}">${esc(tx.status)}</span>
+              </div>
+            </div>
+            <div class="aic-meta-row">
+              <span>UTR / Ref: <code>${esc(tx.ref || '-')}</code></span>
+            </div>
+            ${tx.status === 'pending' ? `
+              <div class="aic-actions">
+                <button type="button" class="btn btn-sm btn-success" data-dep-approve="${esc(tx.id)}">Approve</button>
+                <button type="button" class="btn btn-sm btn-danger" data-dep-reject="${esc(tx.id)}">Reject</button>
+              </div>
+            ` : ''}
+          </div>
+        `).join('')}
       </div>
     `;
 
@@ -244,43 +223,32 @@
     }
 
     container.innerHTML = `
-      <div class="panel-card table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>User</th>
-              <th>Method & Details</th>
-              <th>Amount / Net</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${wds.map((tx) => `
-              <tr>
-                <td>
-                  <strong>${esc(userNameById(tx.userId))}</strong>
-                  <div class="muted small">${formatDate(tx.createdAt)}</div>
-                </td>
-                <td>${renderWithdrawDetails(tx)}</td>
-                <td>
-                  <strong>₹${Number(tx.amount).toFixed(2)}</strong>
-                  ${tx.fee > 0 ? `<div class="small" style="color:#FDA4AF">-₹${Number(tx.fee).toFixed(2)} (2%)</div><div class="small" style="color:#6EE7B7">Pay: ₹${Number(tx.netAmount).toFixed(2)}</div>` : `<div class="muted small">0% fee</div>`}
-                </td>
-                <td><span class="badge badge-${esc(tx.status)}">${esc(tx.status)}</span></td>
-                <td>
-                  ${tx.status === 'pending' ? `
-                    <div class="action-group">
-                      ${tx.method === 'redeem' ? `<input type="text" class="inline-input" id="wd-code-${esc(tx.id)}" placeholder="Paste Redeem Code" />` : ''}
-                      <button type="button" class="btn btn-sm btn-success" data-wd-approve="${esc(tx.id)}">Approve</button>
-                      <button type="button" class="btn btn-sm btn-danger" data-wd-reject="${esc(tx.id)}">Reject & Refund</button>
-                    </div>
-                  ` : '<span class="muted small">Processed</span>'}
-                </td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
+      <div class="admin-card-list">
+        ${wds.map((tx) => `
+          <div class="admin-item-card">
+            <div class="aic-top">
+              <div class="aic-title-wrap">
+                <strong class="aic-title">${esc(userNameById(tx.userId))}</strong>
+                <div class="muted small">${formatDate(tx.createdAt)} • ${esc(tx.method.toUpperCase())}</div>
+              </div>
+              <div class="aic-amount">
+                <span class="rose-txt">-₹${Number(tx.amount).toFixed(2)}</span>
+                <span class="badge badge-${esc(tx.status)}">${esc(tx.status)}</span>
+              </div>
+            </div>
+            <div class="aic-meta-row aic-stack">
+              ${renderWithdrawDetails(tx)}
+              ${tx.fee > 0 ? `<div class="small" style="color:#FDA4AF">2% fee: -₹${Number(tx.fee).toFixed(2)} • Pay: <strong style="color:#6EE7B7">₹${Number(tx.netAmount).toFixed(2)}</strong></div>` : ''}
+            </div>
+            ${tx.status === 'pending' ? `
+              ${tx.method === 'redeem' ? `<input type="text" class="aic-code-input" id="wd-code-${esc(tx.id)}" placeholder="Paste Google Play Redeem Code" />` : ''}
+              <div class="aic-actions">
+                <button type="button" class="btn btn-sm btn-success" data-wd-approve="${esc(tx.id)}">Approve</button>
+                <button type="button" class="btn btn-sm btn-danger" data-wd-reject="${esc(tx.id)}">Reject & Refund</button>
+              </div>
+            ` : ''}
+          </div>
+        `).join('')}
       </div>
     `;
 
@@ -308,40 +276,34 @@
   function renderUsersTab(container) {
     const users = window.MoonDB.getUsers();
     container.innerHTML = `
-      <div class="panel-card table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Player</th>
-              <th>Phone / User</th>
-              <th>FF UID</th>
-              <th>Deposit Bal</th>
-              <th>Winning Bal</th>
-              <th>Quick Adjust</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${users.map((u) => `
-              <tr>
-                <td><strong>${esc(u.name)}</strong> <span class="badge ${u.isBlocked ? 'badge-rejected' : (u.role === 'admin' ? 'badge-pending' : 'badge-mode')}">${u.isBlocked ? 'BLOCKED' : esc(u.role)}</span></td>
-                <td>${esc(u.username)}</td>
-                <td><code>${esc(u.ffUid)}</code></td>
-                <td>₹${Number(u.depositBalance).toFixed(2)}</td>
-                <td style="color:#6EE7B7">₹${Number(u.winningBalance).toFixed(2)}</td>
-                <td>
-                  <div class="action-group">
-                    <input type="number" class="inline-input" style="width:74px;" id="adj-amt-${esc(u.id)}" placeholder="₹ Amt" value="100" />
-                    <button type="button" class="btn btn-sm btn-success" data-add-win="${esc(u.id)}">+Win</button>
-                    <button type="button" class="btn btn-sm btn-danger" data-rem-win="${esc(u.id)}">-Win</button>
-                    <button type="button" class="btn btn-sm btn-ghost" data-add-dep="${esc(u.id)}">+Dep</button>
-                    <button type="button" class="btn btn-sm btn-danger" data-rem-dep="${esc(u.id)}">-Dep</button>
-                    ${u.role !== 'admin' ? `<button type="button" class="btn btn-sm ${u.isBlocked ? 'btn-success' : 'btn-danger'}" data-toggle-block="${esc(u.id)}" data-blocked="${u.isBlocked ? '1' : '0'}">${u.isBlocked ? 'Unblock' : 'Block'}</button>` : ''}
-                  </div>
-                </td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
+      <div class="admin-card-list">
+        ${users.map((u) => `
+          <div class="admin-item-card ${u.isBlocked ? 'is-blocked' : ''}">
+            <div class="aic-top">
+              <div class="aic-title-wrap">
+                <strong class="aic-title">${esc(u.name)}</strong>
+                <div class="muted small">${esc(u.username)} • UID: <code>${esc(u.ffUid)}</code></div>
+              </div>
+              <span class="badge ${u.isBlocked ? 'badge-rejected' : (u.role === 'admin' ? 'badge-pending' : 'badge-mode')}">${u.isBlocked ? 'BLOCKED' : esc(u.role)}</span>
+            </div>
+            <div class="aic-bal-grid">
+              <div><small>Deposit</small><strong>₹${Number(u.depositBalance).toFixed(2)}</strong></div>
+              <div><small>Winning</small><strong class="emerald-txt">₹${Number(u.winningBalance).toFixed(2)}</strong></div>
+            </div>
+            <div class="aic-adjust-row">
+              <input type="number" class="aic-amt-input" id="adj-amt-${esc(u.id)}" placeholder="₹ Amt" value="100" />
+              <button type="button" class="btn btn-sm btn-success" data-add-win="${esc(u.id)}">+Win</button>
+              <button type="button" class="btn btn-sm btn-danger" data-rem-win="${esc(u.id)}">-Win</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-add-dep="${esc(u.id)}">+Dep</button>
+              <button type="button" class="btn btn-sm btn-danger" data-rem-dep="${esc(u.id)}">-Dep</button>
+            </div>
+            ${u.role !== 'admin' ? `
+              <div class="aic-actions">
+                <button type="button" class="btn btn-sm ${u.isBlocked ? 'btn-success' : 'btn-danger'} btn-block" data-toggle-block="${esc(u.id)}" data-blocked="${u.isBlocked ? '1' : '0'}">${u.isBlocked ? 'Unblock User' : 'Block User'}</button>
+              </div>
+            ` : ''}
+          </div>
+        `).join('')}
       </div>
     `;
 
