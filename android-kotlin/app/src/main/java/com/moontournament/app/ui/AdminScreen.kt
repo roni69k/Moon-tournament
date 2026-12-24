@@ -1,6 +1,9 @@
 package com.moontournament.app.ui
 
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -8,22 +11,26 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moontournament.app.data.Tournament
+import java.util.Calendar
 import java.util.Locale
 
 @Composable
 fun AdminScreen(vm: MoonViewModel, state: UiState) {
     var tab by remember { mutableStateOf("tournaments") }
     var showCreate by remember { mutableStateOf(false) }
+    var editingTournament by remember { mutableStateOf<Tournament?>(null) }
     var confirmDeleteAll by remember { mutableStateOf(false) }
     var balanceTargetUser by remember { mutableStateOf<com.moontournament.app.data.User?>(null) }
 
@@ -81,12 +88,25 @@ fun AdminScreen(vm: MoonViewModel, state: UiState) {
                         GlassCard {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        StatusPill(t.status)
+                                        StatusPill(t.mode)
+                                    }
+                                    Spacer(Modifier.height(4.dp))
                                     Text(t.title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                    Text("${t.map} • ${t.mode} • ₹${t.entryFee.toInt()} / Prize ₹${t.prizePool.toInt()}", color = MoonColors.TextMuted, fontSize = 11.sp)
+                                    Text("${t.map} • ${t.startTime.take(16).replace("T", " ")} • ₹${t.entryFee.toInt()} / ₹${t.prizePool.toInt()}", color = MoonColors.TextMuted, fontSize = 11.sp)
+                                    if (t.roomId.isNotBlank()) {
+                                        Text("Room: ${t.roomId} / ${t.roomPass}", color = MoonColors.Emerald, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
+                                    }
                                 }
-                                Text("DELETE", color = MoonColors.Rose, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.clickable {
-                                    vm.deleteTournament(t.id)
-                                })
+                                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text("EDIT", color = MoonColors.Cyan, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.clickable {
+                                        editingTournament = t
+                                    })
+                                    Text("DELETE", color = MoonColors.Rose, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.clickable {
+                                        vm.deleteTournament(t.id)
+                                    })
+                                }
                             }
                         }
                     }
@@ -214,61 +234,188 @@ fun AdminScreen(vm: MoonViewModel, state: UiState) {
         }
     }
 
-    if (showCreate) {
-        var title by remember { mutableStateOf("") }
-        var map by remember { mutableStateOf("Bermuda") }
-        var mode by remember { mutableStateOf("Solo") }
-        var entry by remember { mutableStateOf("20") }
-        var prize by remember { mutableStateOf("1000") }
-        var perKill by remember { mutableStateOf("15") }
-        var roomId by remember { mutableStateOf("") }
-        var roomPass by remember { mutableStateOf("") }
+    if (showCreate || editingTournament != null) {
+        val editing = editingTournament
+        val context = LocalContext.current
+        val cal = remember { Calendar.getInstance() }
+
+        val initialDate = editing?.startTime?.take(10)?.takeIf { it.length == 10 }
+            ?: String.format(Locale.US, "%04d-%02d-%02d", cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))
+        val initialTime = editing?.startTime?.drop(11)?.take(5)?.takeIf { it.length == 5 }
+            ?: String.format(Locale.US, "%02d:00", (cal.get(Calendar.HOUR_OF_DAY) + 2) % 24)
+
+        var title by remember(editing?.id) { mutableStateOf(editing?.title ?: "") }
+        var map by remember(editing?.id) { mutableStateOf(editing?.map ?: "Bermuda") }
+        var mode by remember(editing?.id) { mutableStateOf(editing?.mode ?: "Solo") }
+        var status by remember(editing?.id) { mutableStateOf(editing?.status ?: "upcoming") }
+        var maxSlots by remember(editing?.id) { mutableStateOf((editing?.maxSlots ?: 48).toString()) }
+        var entry by remember(editing?.id) { mutableStateOf((editing?.entryFee ?: 20.0).toInt().toString()) }
+        var prize by remember(editing?.id) { mutableStateOf((editing?.prizePool ?: 1000.0).toInt().toString()) }
+        var perKill by remember(editing?.id) { mutableStateOf((editing?.perKill ?: 15.0).toInt().toString()) }
+        var matchDate by remember(editing?.id) { mutableStateOf(initialDate) }
+        var matchTime by remember(editing?.id) { mutableStateOf(initialTime) }
+        var roomId by remember(editing?.id) { mutableStateOf(editing?.roomId ?: "") }
+        var roomPass by remember(editing?.id) { mutableStateOf(editing?.roomPass ?: "") }
 
         AlertDialog(
-            onDismissRequest = { showCreate = false },
+            onDismissRequest = { showCreate = false; editingTournament = null },
             containerColor = MoonColors.GlassStrong,
-            title = { Text("Create Tournament", color = Color.White, fontWeight = FontWeight.Bold) },
+            title = {
+                Text(
+                    if (editing == null) "Create Tournament" else "Edit Tournament",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold
+                )
+            },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     MoonTextField(title, { title = it }, "Title")
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        MoonTextField(map, { map = it }, "Map", Modifier.weight(1f))
-                        MoonTextField(mode, { mode = it }, "Mode", Modifier.weight(1f))
+
+                    // Map selector pills
+                    Text("Map", color = MoonColors.TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("Bermuda", "Purgatory", "Kalahari", "Alpine", "Nexterra").forEach { m ->
+                            val active = map == m
+                            Box(
+                                Modifier.clip(RoundedCornerShape(8.dp))
+                                    .background(if (active) MoonColors.Cyan.copy(0.26f) else Color.White.copy(0.06f))
+                                    .border(1.dp, if (active) MoonColors.Cyan else Color.White.copy(0.12f), RoundedCornerShape(8.dp))
+                                    .clickable { map = m }.padding(horizontal = 10.dp, vertical = 6.dp)
+                            ) { Text(m, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                        }
                     }
+
+                    // Mode + Status pills
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("Solo", "Duo", "Squad").forEach { md ->
+                            val active = mode == md
+                            Box(
+                                Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
+                                    .background(if (active) MoonColors.Cyan.copy(0.26f) else Color.White.copy(0.06f))
+                                    .border(1.dp, if (active) MoonColors.Cyan else Color.White.copy(0.12f), RoundedCornerShape(8.dp))
+                                    .clickable { mode = md }.padding(vertical = 6.dp),
+                                contentAlignment = Alignment.Center
+                            ) { Text(md, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                        }
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("upcoming" to "Upcoming", "live" to "Live", "completed" to "Done").forEach { (st, lbl) ->
+                            val active = status == st
+                            Box(
+                                Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
+                                    .background(if (active) MoonColors.Gold.copy(0.26f) else Color.White.copy(0.06f))
+                                    .border(1.dp, if (active) MoonColors.Gold else Color.White.copy(0.12f), RoundedCornerShape(8.dp))
+                                    .clickable { status = st }.padding(vertical = 6.dp),
+                                contentAlignment = Alignment.Center
+                            ) { Text(lbl, color = if (active) MoonColors.Gold else Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                        }
+                    }
+
+                    // Native Android Date & Time Pickers
+                    Text("Match Date & Time", color = MoonColors.TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Color.Black.copy(0.45f))
+                                .border(1.dp, MoonColors.Cyan.copy(0.4f), RoundedCornerShape(10.dp))
+                                .clickable {
+                                    val c = Calendar.getInstance()
+                                    DatePickerDialog(
+                                        context,
+                                        { _, y, m, d ->
+                                            matchDate = String.format(Locale.US, "%04d-%02d-%02d", y, m + 1, d)
+                                        },
+                                        c.get(Calendar.YEAR),
+                                        c.get(Calendar.MONTH),
+                                        c.get(Calendar.DAY_OF_MONTH)
+                                    ).show()
+                                }
+                                .padding(vertical = 10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("📅 $matchDate", color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Color.Black.copy(0.45f))
+                                .border(1.dp, MoonColors.Cyan.copy(0.4f), RoundedCornerShape(10.dp))
+                                .clickable {
+                                    val c = Calendar.getInstance()
+                                    TimePickerDialog(
+                                        context,
+                                        { _, h, min ->
+                                            matchTime = String.format(Locale.US, "%02d:%02d", h, min)
+                                        },
+                                        c.get(Calendar.HOUR_OF_DAY),
+                                        c.get(Calendar.MINUTE),
+                                        true
+                                    ).show()
+                                }
+                                .padding(vertical = 10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("⏰ $matchTime", color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         MoonTextField(entry, { entry = it }, "Entry ₹", Modifier.weight(1f))
                         MoonTextField(prize, { prize = it }, "Prize ₹", Modifier.weight(1f))
                     }
-                    MoonTextField(perKill, { perKill = it }, "Per Kill ₹")
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        MoonTextField(roomId, { roomId = it }, "Room ID", Modifier.weight(1f))
-                        MoonTextField(roomPass, { roomPass = it }, "Pass", Modifier.weight(1f))
+                        MoonTextField(perKill, { perKill = it }, "Per Kill ₹", Modifier.weight(1f))
+                        MoonTextField(maxSlots, { maxSlots = it }, "Max Slots", Modifier.weight(1f))
+                    }
+
+                    // Room ID & Password only needed when editing / at match time!
+                    if (editing != null) {
+                        Text("Room Details (share at match time)", color = MoonColors.Emerald, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            MoonTextField(roomId, { roomId = it }, "Room ID", Modifier.weight(1f))
+                            MoonTextField(roomPass, { roomPass = it }, "Password", Modifier.weight(1f))
+                        }
+                    } else {
+                        Text("Room ID & Password can be added later via Edit at match time.", color = MoonColors.TextMuted, fontSize = 10.5.sp)
                     }
                 }
             },
             confirmButton = {
-                GlowButton("Create", {
+                GlowButton(if (editing == null) "Create" else "Save", {
                     if (title.isNotBlank()) {
-                        vm.createTournament(
-                            Tournament(
-                                id = "",
-                                title = title.trim(),
-                                map = map.trim().ifBlank { "Bermuda" },
-                                mode = mode.trim().ifBlank { "Solo" },
-                                status = "upcoming",
-                                entryFee = entry.toDoubleOrNull() ?: 0.0,
-                                prizePool = prize.toDoubleOrNull() ?: 0.0,
-                                perKill = perKill.toDoubleOrNull() ?: 0.0,
-                                roomId = roomId.trim(),
-                                roomPass = roomPass.trim(),
-                                startTime = "2026-12-25T20:00"
-                            )
+                        val tObj = Tournament(
+                            id = editing?.id ?: "",
+                            title = title.trim(),
+                            map = map,
+                            mode = mode,
+                            status = status,
+                            entryFee = entry.toDoubleOrNull() ?: 0.0,
+                            prizePool = prize.toDoubleOrNull() ?: 0.0,
+                            perKill = perKill.toDoubleOrNull() ?: 0.0,
+                            maxSlots = maxSlots.toIntOrNull()?.coerceAtLeast(2) ?: 48,
+                            joinedUsers = editing?.joinedUsers ?: emptyList(),
+                            roomId = roomId.trim(),
+                            roomPass = roomPass.trim(),
+                            startTime = "${matchDate}T${matchTime}"
                         )
+                        if (editing == null) vm.createTournament(tObj) else vm.updateTournament(tObj)
                         showCreate = false
+                        editingTournament = null
                     }
                 }, Modifier.width(110.dp), gold = true)
             },
-            dismissButton = { TextButton(onClick = { showCreate = false }) { Text("Cancel", color = MoonColors.TextMuted) } }
+            dismissButton = {
+                TextButton(onClick = { showCreate = false; editingTournament = null }) {
+                    Text("Cancel", color = MoonColors.TextMuted)
+                }
+            }
         )
     }
 

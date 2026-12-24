@@ -362,6 +362,19 @@ class MoonViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun updateTournament(t: Tournament) {
+        viewModelScope.launch {
+            val fetched = MoonRepository.fetchDb().getOrElse { _state.value.db }
+            val updated = fetched.copy(
+                tournaments = fetched.tournaments.map { existing ->
+                    if (existing.id == t.id) t.copy(joinedUsers = existing.joinedUsers) else existing
+                }
+            )
+            MoonRepository.saveDb(updated)
+            _state.value = _state.value.copy(db = updated, message = "Tournament updated!")
+        }
+    }
+
     fun deleteTournament(id: String) {
         viewModelScope.launch {
             val fetched = MoonRepository.fetchDb().getOrElse { _state.value.db }
