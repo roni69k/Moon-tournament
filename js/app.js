@@ -13,6 +13,16 @@
       .replace(/"/g, '&quot;');
   }
 
+  function fmtInr(val, dec = 0) {
+    const n = Number(val || 0);
+    return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+
+  function cap(str) {
+    const s = String(str ?? '');
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+  }
+
   function formatDate(iso) {
     if (!iso) return '-';
     const d = new Date(iso);
@@ -49,7 +59,7 @@
     ta.value = text;
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); toast(window.MoonI18n.t('copied'), 'success'); } catch {}
+    try { document.execCommand('copy'); toast(window.MoonI18n.t('copied'), 'success'); } catch { }
     ta.remove();
   }
 
@@ -90,11 +100,11 @@
 
     const statusLabel = t.status === 'live' ? tr('statusLive')
       : t.status === 'completed' ? tr('statusCompleted')
-      : tr('statusUpcoming');
+        : tr('statusUpcoming');
 
     let actionBtn = '';
     if (isJoined) {
-      actionBtn = `<button type="button" class="btn btn-success btn-block btn-sm" disabled>✓ ${tr('joined')}</button>`;
+      actionBtn = `<button type="button" class="btn btn-success btn-block btn-sm" disabled>${tr('joined')}</button>`;
     } else if (t.status === 'completed') {
       actionBtn = `<button type="button" class="btn btn-ghost btn-block btn-sm" disabled>${tr('statusCompleted')}</button>`;
     } else if (isFull) {
@@ -128,18 +138,18 @@
               ${isJoined ? `<span class="badge badge-joined">${tr('joined')}</span>` : ''}
             </div>
             <h3 class="t-title">${esc(t.title)}</h3>
-            <div class="t-meta">${esc(t.map)} • ${formatDate(t.startTime)}</div>
+            <div class="t-meta meta-inline"><span>${esc(t.map)}</span><span>${formatDate(t.startTime)}</span></div>
           </div>
-          <div class="t-entry-pill">${Number(t.entryFee) === 0 ? tr('free') : '₹' + t.entryFee}</div>
+          <div class="t-entry-pill">${Number(t.entryFee) === 0 ? tr('free') : fmtInr(t.entryFee)}</div>
         </div>
         <div class="t-card-body">
           <div class="t-stats">
-            <div><small>${tr('prizePool')}</small><strong class="prize-val">₹${t.prizePool}</strong></div>
-            <div><small>${tr('perKill')}</small><strong>₹${t.perKill}</strong></div>
-            <div><small>${tr('entry')}</small><strong>${Number(t.entryFee) === 0 ? tr('free') : '₹' + t.entryFee}</strong></div>
+            <div><small>${tr('prizePool')}</small><strong class="prize-val">${fmtInr(t.prizePool)}</strong></div>
+            <div><small>${tr('perKill')}</small><strong>${fmtInr(t.perKill)}</strong></div>
+            <div><small>${tr('entry')}</small><strong>${Number(t.entryFee) === 0 ? tr('free') : fmtInr(t.entryFee)}</strong></div>
           </div>
           <div class="slot-progress-wrap">
-            <div class="slot-progress-bar"><div class="slot-progress-fill" style="width:${pct}%"></div></div>
+            <div class="slot-progress-bar"><div class="slot-progress-fill" style="transform:scaleX(${(pct / 100).toFixed(3)})"></div></div>
             <div class="slot-progress-meta">
               <span>${joinedUsers.length}/${t.maxSlots} ${tr('slotsLeft')}</span>
               <span>${Math.max(0, t.maxSlots - joinedUsers.length)} left</span>
@@ -191,14 +201,14 @@
     document.getElementById('tm-title').textContent = t.title;
     document.getElementById('tm-body').innerHTML = `
       <div class="t-badges">
-        <span class="badge badge-${esc(t.status)}">${esc(t.status)}</span>
+        <span class="badge badge-${esc(t.status)}">${esc(cap(t.status))}</span>
         <span class="badge badge-mode">${esc(t.map)}</span>
         <span class="badge badge-mode">${esc(t.mode)}</span>
       </div>
       <div class="t-stats">
-        <div><small>${tr('prizePool')}</small><strong class="prize-val">₹${t.prizePool}</strong></div>
-        <div><small>${tr('perKill')}</small><strong>₹${t.perKill}</strong></div>
-        <div><small>${tr('entry')}</small><strong>${t.entryFee == 0 ? tr('free') : '₹' + t.entryFee}</strong></div>
+        <div><small>${tr('prizePool')}</small><strong class="prize-val">${fmtInr(t.prizePool)}</strong></div>
+        <div><small>${tr('perKill')}</small><strong>${fmtInr(t.perKill)}</strong></div>
+        <div><small>${tr('entry')}</small><strong>${t.entryFee == 0 ? tr('free') : fmtInr(t.entryFee)}</strong></div>
       </div>
       <div class="form-note info">
         <strong>Schedule:</strong> ${formatDate(t.startTime)}<br />
@@ -213,7 +223,7 @@
         </div>
       ` : ''}
       <div>
-        <h4 style="margin-bottom:6px;">Rules</h4>
+        <h4 class="rules-heading">Rules</h4>
         <p class="muted small">${esc(t.rules || 'Standard fair-play Free Fire custom room rules apply.')}</p>
       </div>
     `;
@@ -245,9 +255,9 @@
     const grid = document.getElementById('tournaments-grid');
     if (!filtered.length) {
       grid.innerHTML = `
-        <div class="empty-state" style="grid-column:1/-1;">
+        <div class="empty-state grid-span-full">
           <div class="empty-icon">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           </div>
           <strong>No Matches Available</strong>
           <p>No tournaments match this filter yet. Check back soon or clear your filters.</p>
@@ -274,9 +284,9 @@
     const grid = document.getElementById('my-matches-grid');
     if (!joined.length) {
       grid.innerHTML = `
-        <div class="empty-state" style="grid-column:1/-1;">
+        <div class="empty-state grid-span-full">
           <div class="empty-icon">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           </div>
           <strong>No Joined Matches Yet</strong>
           <p>${window.MoonI18n.t('noMatchesYet')}</p>
@@ -294,10 +304,10 @@
     const user = window.MoonDB.getCurrentUser();
     if (!user) return;
     const total = Number(user.depositBalance || 0) + Number(user.winningBalance || 0);
-    document.getElementById('wallet-total').textContent = `₹${total.toFixed(2)}`;
-    document.getElementById('wallet-deposit').textContent = `₹${Number(user.depositBalance || 0).toFixed(2)}`;
-    document.getElementById('wallet-winning').textContent = `₹${Number(user.winningBalance || 0).toFixed(2)}`;
-    document.getElementById('header-balance').textContent = `₹${total.toFixed(0)}`;
+    document.getElementById('wallet-total').textContent = fmtInr(total, 2);
+    document.getElementById('wallet-deposit').textContent = fmtInr(user.depositBalance, 2);
+    document.getElementById('wallet-winning').textContent = fmtInr(user.winningBalance, 2);
+    document.getElementById('header-balance').textContent = fmtInr(total, 0);
 
     const txs = window.MoonDB.getUserTransactions(user.id);
     const list = document.getElementById('transactions-list');
@@ -305,7 +315,7 @@
       list.innerHTML = `
         <div class="empty-state">
           <div class="empty-icon">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
           </div>
           <strong>No Transactions Yet</strong>
           <p>Deposit funds via UPI or USDT to join your first match.</p>
@@ -329,13 +339,13 @@
         <div class="tx-item">
           <div class="tx-left">
             <span class="tx-title">${esc(titleMap[tx.type] || tx.type)}</span>
-            <span class="tx-meta">${formatDate(tx.createdAt)} • ${esc(tx.note || tx.ref || '')}</span>
+            <span class="tx-meta meta-inline"><span>${formatDate(tx.createdAt)}</span>${tx.note || tx.ref ? `<span>${esc(tx.note || tx.ref)}</span>` : ''}</span>
             ${tx.redeemCode ? `<span class="tx-code-pill">Code: ${esc(tx.redeemCode)}</span>` : ''}
           </div>
           <div class="tx-right">
-            <span class="tx-amt ${isPlus ? 'plus' : 'minus'}">${isPlus ? '+' : '-'}₹${Number(tx.amount).toFixed(2)}</span>
-            ${tx.fee > 0 ? `<span class="small muted">Fee: ₹${Number(tx.fee).toFixed(2)} | Net: ₹${Number(tx.netAmount).toFixed(2)}</span>` : ''}
-            <span class="badge badge-${esc(tx.status)}">${esc(tx.status)}</span>
+            <span class="tx-amt ${tx.status === 'rejected' ? 'muted' : (isPlus ? 'plus' : 'minus')}">${isPlus ? '+' : '-'}${fmtInr(tx.amount, 2)}</span>
+            ${tx.fee > 0 ? `<span class="small muted">Fee: ${fmtInr(tx.fee, 2)} | Net: ${fmtInr(tx.netAmount, 2)}</span>` : ''}
+            <span class="badge badge-${esc(tx.status)}">${esc(cap(tx.status))}</span>
           </div>
         </div>
       `;
@@ -392,7 +402,7 @@
   function openWithdrawModal(method = 'upi') {
     const user = window.MoonDB.getCurrentUser();
     if (!user) return;
-    document.getElementById('wd-avail-balance').textContent = `₹${Number(user.winningBalance || 0).toFixed(2)}`;
+    document.getElementById('wd-avail-balance').textContent = fmtInr(user.winningBalance, 2);
     setWithdrawMethod(method);
     document.getElementById('withdraw-modal').classList.remove('hidden');
   }
@@ -425,7 +435,7 @@
     adminNav.classList.toggle('hidden', user.role !== 'admin');
 
     const total = Number(user.depositBalance || 0) + Number(user.winningBalance || 0);
-    document.getElementById('header-balance').textContent = `₹${total.toFixed(0)}`;
+    document.getElementById('header-balance').textContent = fmtInr(total, 0);
 
     updateDbBadge();
     renderHome();
@@ -676,7 +686,7 @@
       if (LN && LN.requestPermissions) {
         await LN.requestPermissions();
       }
-    } catch {}
+    } catch { }
   }
 
   function showPendingNotifications() {

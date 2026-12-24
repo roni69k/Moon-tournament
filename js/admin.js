@@ -9,6 +9,16 @@
       .replace(/"/g, '&quot;');
   }
 
+  function fmtInr(val, dec = 0) {
+    const n = Number(val || 0);
+    return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+
+  function cap(str) {
+    const s = String(str ?? '');
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+  }
+
   function formatDate(iso) {
     if (!iso) return '-';
     const d = new Date(iso);
@@ -82,7 +92,7 @@
       container.innerHTML = `
         <div class="empty-state">
           <div class="empty-icon">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           </div>
           <strong>No Tournaments Live</strong>
           <p>Create your first Free Fire custom room and players will see it immediately.</p>
@@ -104,16 +114,16 @@
             <div class="aic-top">
               <div class="aic-title-wrap">
                 <div class="t-badges">
-                  <span class="badge badge-${esc(t.status)}">${esc(t.status)}</span>
+                  <span class="badge badge-${esc(t.status)}">${esc(cap(t.status))}</span>
                   <span class="badge badge-mode">${esc(t.mode)}</span>
                   <span class="badge badge-mode">${esc(t.map)}</span>
                 </div>
                 <strong class="aic-title">${esc(t.title)}</strong>
-                <div class="muted small">${formatDate(t.startTime)} • ${t.joinedUsers.length}/${t.maxSlots} slots</div>
+                <div class="muted small meta-inline"><span>${formatDate(t.startTime)}</span><span>${t.joinedUsers.length}/${t.maxSlots} slots</span></div>
               </div>
               <div class="aic-amount">
-                <span class="gold-txt">₹${t.prizePool}</span>
-                <small class="muted">Entry ₹${t.entryFee}</small>
+                <span class="gold-txt">${fmtInr(t.prizePool)}</span>
+                <small class="muted">Entry ${fmtInr(t.entryFee)}</small>
               </div>
             </div>
             <div class="aic-meta-row">
@@ -169,11 +179,11 @@
             <div class="aic-top">
               <div class="aic-title-wrap">
                 <strong class="aic-title">${esc(userNameById(tx.userId))}</strong>
-                <div class="muted small">${formatDate(tx.createdAt)} • ${esc(tx.method.toUpperCase())}</div>
+                <div class="muted small meta-inline"><span>${formatDate(tx.createdAt)}</span><span>${esc(tx.method.toUpperCase())}</span></div>
               </div>
               <div class="aic-amount">
-                <span class="emerald-txt">+₹${Number(tx.amount).toFixed(2)}</span>
-                <span class="badge badge-${esc(tx.status)}">${esc(tx.status)}</span>
+                <span class="${tx.status === 'rejected' ? 'muted' : 'emerald-txt'}">+${fmtInr(tx.amount, 2)}</span>
+                <span class="badge badge-${esc(tx.status)}">${esc(cap(tx.status))}</span>
               </div>
             </div>
             <div class="aic-meta-row">
@@ -217,7 +227,7 @@
       return `<div><strong>Google Play Code</strong></div><div class="muted small">Send to: ${esc(d.contact || '-')}</div>${tx.redeemCode ? `<span class="tx-code-pill">${esc(tx.redeemCode)}</span>` : ''}`;
     }
     if (tx.method === 'bank') {
-      return `<div><strong>${esc(d.bankName || 'Bank')}</strong> • ${esc(d.holder || '')}</div><div class="muted small">A/C: ${esc(d.account || '-')} | IFSC: ${esc(d.ifsc || '-')}</div>`;
+      return `<div><strong>${esc(d.bankName || 'Bank')}</strong> ${esc(d.holder || '')}</div><div class="muted small">A/C: ${esc(d.account || '-')} | IFSC: ${esc(d.ifsc || '-')}</div>`;
     }
     if (tx.method === 'usdt') {
       return `<div><strong>TRC20:</strong> <code>${esc(d.address || '-')}</code></div><div class="muted small">2% fee: ₹${Number(tx.fee || 0).toFixed(2)} | Net: ₹${Number(tx.netAmount || 0).toFixed(2)} (~${tx.estUsdt || 0} USDT)</div>`;
@@ -239,16 +249,16 @@
             <div class="aic-top">
               <div class="aic-title-wrap">
                 <strong class="aic-title">${esc(userNameById(tx.userId))}</strong>
-                <div class="muted small">${formatDate(tx.createdAt)} • ${esc(tx.method.toUpperCase())}</div>
+                <div class="muted small meta-inline"><span>${formatDate(tx.createdAt)}</span><span>${esc(tx.method.toUpperCase())}</span></div>
               </div>
               <div class="aic-amount">
-                <span class="rose-txt">-₹${Number(tx.amount).toFixed(2)}</span>
-                <span class="badge badge-${esc(tx.status)}">${esc(tx.status)}</span>
+                <span class="rose-txt">-${fmtInr(tx.amount, 2)}</span>
+                <span class="badge badge-${esc(tx.status)}">${esc(cap(tx.status))}</span>
               </div>
             </div>
             <div class="aic-meta-row aic-stack">
               ${renderWithdrawDetails(tx)}
-              ${tx.fee > 0 ? `<div class="small" style="color:#FDA4AF">2% fee: -₹${Number(tx.fee).toFixed(2)} • Pay: <strong style="color:#6EE7B7">₹${Number(tx.netAmount).toFixed(2)}</strong></div>` : ''}
+              ${tx.fee > 0 ? `<div class="small fee-line">2% fee: -${fmtInr(tx.fee, 2)} | Pay: <strong>${fmtInr(tx.netAmount, 2)}</strong></div>` : ''}
             </div>
             ${tx.status === 'pending' ? `
               ${tx.method === 'redeem' ? `<input type="text" class="aic-code-input" id="wd-code-${esc(tx.id)}" placeholder="Paste Google Play Redeem Code" />` : ''}
@@ -292,13 +302,13 @@
             <div class="aic-top">
               <div class="aic-title-wrap">
                 <strong class="aic-title">${esc(u.name)}</strong>
-                <div class="muted small">${esc(u.username)} • UID: <code>${esc(u.ffUid)}</code></div>
+                <div class="muted small meta-inline"><span>${esc(u.username)}</span><span>UID: <code>${esc(u.ffUid)}</code></span></div>
               </div>
-              <span class="badge ${u.isBlocked ? 'badge-rejected' : (u.role === 'admin' ? 'badge-pending' : 'badge-mode')}">${u.isBlocked ? 'BLOCKED' : esc(u.role)}</span>
+              <span class="badge ${u.isBlocked ? 'badge-rejected' : (u.role === 'admin' ? 'badge-pending' : 'badge-mode')}">${u.isBlocked ? 'Blocked' : esc(cap(u.role))}</span>
             </div>
             <div class="aic-bal-grid">
-              <div><small>Deposit</small><strong>₹${Number(u.depositBalance).toFixed(2)}</strong></div>
-              <div><small>Winning</small><strong class="emerald-txt">₹${Number(u.winningBalance).toFixed(2)}</strong></div>
+              <div><small>Deposit</small><strong>${fmtInr(u.depositBalance, 2)}</strong></div>
+              <div><small>Winning</small><strong class="emerald-txt">${fmtInr(u.winningBalance, 2)}</strong></div>
             </div>
             <div class="aic-adjust-row">
               <input type="number" class="aic-amt-input" id="adj-amt-${esc(u.id)}" placeholder="₹ Amt" value="100" />
@@ -393,12 +403,12 @@
             </div>
             <div class="form-group">
               <label>UPI QR Code Image</label>
-              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-                <img id="set-qr-preview" src="${s.upiQrBase64 || 'assets/upi_qr.jpg'}" alt="QR Preview" style="width:92px;height:auto;border-radius:10px;background:#fff;padding:4px;" />
-                <div style="display:flex;flex-direction:column;gap:6px;">
-                  <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+              <div class="qr-settings-row">
+                <img id="set-qr-preview" src="${s.upiQrBase64 || 'assets/upi_qr.jpg'}" alt="QR Preview" class="qr-preview-img" />
+                <div class="qr-upload-actions">
+                  <label class="btn btn-ghost btn-sm file-btn-label">
                     Upload New QR
-                    <input type="file" id="set-qr-upload" accept="image/*" style="display:none;" />
+                    <input type="file" id="set-qr-upload" accept="image/*" class="file-input-hidden" />
                   </label>
                   <button type="button" class="btn btn-danger btn-sm" id="set-qr-reset">Reset Default QR</button>
                 </div>
@@ -437,8 +447,8 @@
               <label>Telegram Bot Bridge URL</label>
               <input type="url" id="set-tg-url" value="${esc(s.telegramBridgeUrl || 'http://127.0.0.1:4190')}" placeholder="http://127.0.0.1:4190" />
             </div>
-            <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
-              <input type="checkbox" id="set-tg-enabled" style="width:auto;" ${s.telegramEnabled !== false ? 'checked' : ''} />
+            <label class="check-row">
+              <input type="checkbox" id="set-tg-enabled" ${s.telegramEnabled !== false ? 'checked' : ''} />
               Forward Deposit & Withdrawal Requests to Telegram Bot
             </label>
             <button type="submit" class="btn btn-primary">Save Settings</button>
@@ -447,7 +457,7 @@
 
         <div class="panel-card">
           <h3 class="panel-title">Local DB & Free Online DB Sync</h3>
-          <p class="muted small" style="margin-bottom:12px;">
+          <p class="muted small">
             Currently using fast <strong>localStorage DB</strong>. Optionally connect a free <strong>Firebase Realtime Database</strong> URL to sync online across devices.
           </p>
           <form id="cloud-db-form" class="form-stack">
@@ -455,8 +465,8 @@
               <label>Firebase Realtime DB URL (free tier)</label>
               <input type="url" id="cloud-url" value="${esc(cloud.firebaseUrl || '')}" placeholder="https://your-project-default-rtdb.firebaseio.com" />
             </div>
-            <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
-              <input type="checkbox" id="cloud-enabled" style="width:auto;" ${cloud.enabled ? 'checked' : ''} />
+            <label class="check-row">
+              <input type="checkbox" id="cloud-enabled" ${cloud.enabled ? 'checked' : ''} />
               Enable Online Cloud Sync
             </label>
             <div class="action-group">
@@ -466,12 +476,12 @@
           </form>
 
           <div class="divider"></div>
-          <h4 style="margin-bottom:10px;font-size:14px;">Backup & Reset</h4>
+          <h4 class="rules-heading">Backup & Reset</h4>
           <div class="action-group">
             <button type="button" class="btn btn-ghost btn-sm" id="export-db-btn">Export JSON</button>
-            <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+            <label class="btn btn-ghost btn-sm file-btn-label">
               Import JSON
-              <input type="file" id="import-db-input" accept=".json" style="display:none;" />
+              <input type="file" id="import-db-input" accept=".json" class="file-input-hidden" />
             </label>
             <button type="button" class="btn btn-danger btn-sm" id="reset-db-btn">Reset Demo Data</button>
           </div>
@@ -635,7 +645,7 @@
                   <div class="tx-left">
                     <span class="tx-title">${esc(n.title || 'Moon Tournament')}</span>
                     <span class="tx-meta">${esc(n.message)}</span>
-                    <span class="small muted">To: ${esc(userNameById(n.userId))} • ${formatDate(n.createdAt)}</span>
+                    <span class="small muted meta-inline"><span>To: ${esc(userNameById(n.userId))}</span><span>${formatDate(n.createdAt)}</span></span>
                   </div>
                   <span class="badge ${n.read ? 'badge-completed' : 'badge-upcoming'}">${n.read ? 'Delivered' : 'Queued'}</span>
                 </div>

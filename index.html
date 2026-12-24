@@ -1,18 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#070B14" />
+  <meta name="theme-color" content="#0B0F17" />
+  <meta name="description"
+    content="Moon Tournament: daily Free Fire Solo, Duo, and Squad custom rooms with instant Room ID delivery and fast payouts." />
   <title>Moon Tournament</title>
   <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
   <link rel="apple-touch-icon" href="assets/logo.jpg" />
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Host+Grotesk:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <div id="app-bg-glow"></div>
 
@@ -41,11 +47,19 @@
       <!-- Login Form -->
       <form id="login-form" class="auth-form">
         <div class="input-icon-wrap">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
           <input type="text" id="login-username" required autocomplete="username" placeholder="Phone / Username" />
         </div>
         <div class="input-icon-wrap">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
           <input type="password" id="login-password" required autocomplete="current-password" placeholder="Password" />
         </div>
         <button type="submit" class="btn btn-primary btn-block auth-submit" data-i18n="login">Login</button>
@@ -54,20 +68,37 @@
       <!-- Register Form -->
       <form id="register-form" class="auth-form hidden">
         <div class="input-icon-wrap">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
           <input type="text" id="reg-name" required placeholder="Full Name" />
         </div>
         <div class="input-icon-wrap">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"/></svg>
-          <input type="text" id="reg-username" required placeholder="Phone / Username" />
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path
+              d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72" />
+          </svg>
+          <input type="text" id="reg-username" required autocomplete="username" placeholder="Phone / Username" />
         </div>
         <div class="input-icon-wrap">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2" />
+            <polyline points="2 17 12 22 22 17" />
+            <polyline points="2 12 12 17 22 12" />
+          </svg>
           <input type="text" id="reg-ffuid" required placeholder="Free Fire UID" />
         </div>
         <div class="input-icon-wrap">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <input type="password" id="reg-password" required minlength="4" placeholder="Password" />
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <input type="password" id="reg-password" required minlength="4" autocomplete="new-password" placeholder="Password" />
         </div>
         <button type="submit" class="btn btn-primary btn-block auth-submit" data-i18n="register">Sign Up</button>
       </form>
@@ -75,12 +106,20 @@
       <!-- Admin Login Form -->
       <form id="admin-login-form" class="auth-form hidden">
         <div class="input-icon-wrap">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
           <input type="text" id="admin-login-username" required autocomplete="username" placeholder="Admin Username" />
         </div>
         <div class="input-icon-wrap">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <input type="password" id="admin-login-password" required autocomplete="current-password" placeholder="Admin Password" />
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <input type="password" id="admin-login-password" required autocomplete="current-password"
+            placeholder="Admin Password" />
         </div>
         <button type="submit" class="btn btn-gold btn-block auth-submit" data-i18n="adminLogin">Admin Login</button>
       </form>
@@ -94,21 +133,21 @@
       <div class="header-left">
         <img src="assets/logo.jpg" alt="Moon Tournament" class="header-logo-img" />
         <div class="header-brand">
-          <span class="brand-name">MOON TOURNAMENT</span>
+          <span class="brand-name">Moon Tournament</span>
         </div>
       </div>
 
       <div class="header-right">
         <div class="lang-switcher" data-lang-switcher></div>
         <button class="wallet-pill" id="header-wallet-btn" type="button" title="Wallet">
-          <span class="wallet-dot"></span>
           <span id="header-balance">₹0</span>
         </button>
-        <button class="icon-btn" id="logout-btn" type="button" title="Logout">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-            <polyline points="16 17 21 12 16 7"/>
-            <line x1="21" y1="12" x2="9" y2="12"/>
+        <button class="icon-btn" id="logout-btn" type="button" title="Logout" aria-label="Logout">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
           </svg>
         </button>
       </div>
@@ -117,23 +156,42 @@
     <!-- Desktop Sidebar Nav / Mobile Bottom Nav -->
     <nav class="app-nav" id="app-nav">
       <button class="nav-item active" data-view="home" type="button">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+          stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
         <span data-i18n="navHome">Home</span>
       </button>
       <button class="nav-item" data-view="matches" type="button">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+          stroke-width="2">
+          <polygon
+            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
         <span data-i18n="navMatches">My Matches</span>
       </button>
       <button class="nav-item" data-view="wallet" type="button">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+          stroke-width="2">
+          <rect x="2" y="5" width="20" height="14" rx="2" />
+          <line x1="2" y1="10" x2="22" y2="10" />
+        </svg>
         <span data-i18n="navWallet">Wallet</span>
       </button>
       <button class="nav-item" data-view="profile" type="button">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+          stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
         <span data-i18n="navProfile">Profile</span>
       </button>
       <button class="nav-item admin-nav hidden" id="nav-admin-btn" data-view="admin" type="button">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+          stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
         <span data-i18n="navAdmin">Admin</span>
       </button>
     </nav>
@@ -143,18 +201,18 @@
       <!-- HOME VIEW -->
       <section id="view-home" class="view active">
         <div class="announcement-bar" id="announcement-bar">
-          <span class="pulse-dot"></span>
           <span id="announcement-text">Welcome to Moon Tournament! Daily Free Fire Custom Rooms.</span>
         </div>
 
         <!-- Hero Banner -->
         <div class="hero-banner">
           <div class="hero-content">
-            <span class="hero-badge" data-i18n="heroBadge">FREE FIRE ESPORTS</span>
             <h2 class="hero-title" data-i18n="heroTitle">Compete Under the Moon. Win Big Daily.</h2>
             <div class="hero-actions">
-              <button type="button" class="btn btn-gold" id="hero-deposit-btn" data-i18n="depositFunds">Add Money</button>
-              <button type="button" class="btn btn-ghost" id="hero-matches-btn" data-i18n="viewMyMatches">My Matches</button>
+              <button type="button" class="btn btn-primary" id="hero-deposit-btn" data-i18n="depositFunds">Add
+                Money</button>
+              <button type="button" class="btn btn-ghost" id="hero-matches-btn" data-i18n="viewMyMatches">My
+                Matches</button>
             </div>
           </div>
           <div class="hero-stats">
@@ -209,19 +267,21 @@
         <div class="wallet-cards-grid">
           <div class="balance-card total-card">
             <span class="balance-label" data-i18n="totalBalance">Total Balance</span>
-            <h3 class="balance-amount" id="wallet-total">₹0.00</h3>
+            <div class="balance-amount" id="wallet-total">₹0.00</div>
             <div class="balance-actions">
-              <button type="button" class="btn btn-primary" id="open-deposit-btn" data-i18n="depositBtn">+ Deposit</button>
-              <button type="button" class="btn btn-gold" id="open-withdraw-btn" data-i18n="withdrawBtn">Withdraw</button>
+              <button type="button" class="btn btn-primary" id="open-deposit-btn" data-i18n="depositBtn">+
+                Deposit</button>
+              <button type="button" class="btn btn-ghost" id="open-withdraw-btn"
+                data-i18n="withdrawBtn">Withdraw</button>
             </div>
           </div>
           <div class="balance-card">
             <span class="balance-label" data-i18n="depositBalance">Deposit Balance</span>
-            <h3 class="balance-amount sm" id="wallet-deposit">₹0.00</h3>
+            <div class="balance-amount sm" id="wallet-deposit">₹0.00</div>
           </div>
           <div class="balance-card winning-card">
             <span class="balance-label" data-i18n="winningBalance">Winning Balance</span>
-            <h3 class="balance-amount sm" id="wallet-winning">₹0.00</h3>
+            <div class="balance-amount sm" id="wallet-winning">₹0.00</div>
           </div>
         </div>
 
@@ -253,7 +313,7 @@
             <button type="button" class="method-preview" data-quick-withdraw="usdt">
               <span class="method-icon usdt">₮</span>
               <div>
-                <strong data-i18n="methodUsdt">USDT TRC20</strong>
+                <strong data-i18n="methodUsdt"><abbr title="Tether TRC20">USDT TRC20</abbr></strong>
                 <small class="fee-tag" data-i18n="usdtFeeTag">2% Fee</small>
               </div>
             </button>
@@ -303,16 +363,16 @@
 
           <div class="panel-card">
             <h3 class="panel-title" data-i18n="languageSetting">App Language</h3>
-            <div class="lang-cards" id="profile-lang-cards">
-              <button type="button" class="lang-card" data-set-lang="en">
+            <div class="lang-grid" id="profile-lang-cards">
+              <button type="button" class="lang-option" data-set-lang="en">
                 <strong>English</strong>
                 <span>Default</span>
               </button>
-              <button type="button" class="lang-card" data-set-lang="hi">
+              <button type="button" class="lang-option" data-set-lang="hi">
                 <strong>हिन्दी</strong>
                 <span>Hindi</span>
               </button>
-              <button type="button" class="lang-card" data-set-lang="bn">
+              <button type="button" class="lang-option" data-set-lang="bn">
                 <strong>বাংলা</strong>
                 <span>Bengali</span>
               </button>
@@ -336,17 +396,20 @@
           <div>
             <h2 data-i18n="adminTitle">Admin Control Panel</h2>
           </div>
-          <button type="button" class="btn btn-primary" id="admin-new-tourney-btn" data-i18n="createTournament">+ Create Tournament</button>
+          <button type="button" class="btn btn-primary" id="admin-new-tourney-btn" data-i18n="createTournament">+ Create
+            Tournament</button>
         </div>
 
         <div class="admin-stats-grid" id="admin-stats-grid"></div>
 
         <div class="admin-tabs" id="admin-tabs">
-          <button class="admin-tab active" data-admin-tab="tournaments" data-i18n="adminTabTournaments">Tournaments</button>
+          <button class="admin-tab active" data-admin-tab="tournaments"
+            data-i18n="adminTabTournaments">Tournaments</button>
           <button class="admin-tab" data-admin-tab="deposits" data-i18n="adminTabDeposits">Deposits</button>
           <button class="admin-tab" data-admin-tab="withdrawals" data-i18n="adminTabWithdrawals">Withdrawals</button>
           <button class="admin-tab" data-admin-tab="users" data-i18n="adminTabUsers">Users</button>
-          <button class="admin-tab" data-admin-tab="notifications" data-i18n="adminTabNotifications">Notifications</button>
+          <button class="admin-tab" data-admin-tab="notifications"
+            data-i18n="adminTabNotifications">Notifications</button>
           <button class="admin-tab" data-admin-tab="settings" data-i18n="adminTabSettings">Settings & DB</button>
         </div>
 
@@ -366,13 +429,13 @@
       </div>
       <form id="deposit-form" class="modal-body">
         <div class="method-toggle">
-          <button type="button" class="toggle-btn active" data-dep-method="upi">UPI</button>
-          <button type="button" class="toggle-btn" data-dep-method="usdt">USDT TRC20</button>
+          <button type="button" class="toggle-btn active" data-dep-method="upi"><abbr>UPI</abbr></button>
+          <button type="button" class="toggle-btn" data-dep-method="usdt"><abbr>USDT TRC20</abbr></button>
         </div>
 
         <div id="dep-upi-box" class="payment-info-box">
-          <div style="display:flex;justify-content:center;margin-bottom:8px;">
-            <img id="cfg-upi-qr-img" src="assets/upi_qr.jpg" alt="UPI QR Code" style="width:170px;height:auto;border-radius:12px;background:#fff;padding:4px;" />
+          <div class="qr-wrap">
+            <img id="cfg-upi-qr-img" src="assets/upi_qr.jpg" alt="UPI QR Code" class="qr-img" />
           </div>
           <div class="info-row">
             <span data-i18n="payToUpi">Pay to UPI ID:</span>
@@ -410,7 +473,8 @@
           <input type="text" id="dep-ref" required placeholder="e.g. 432198765432" />
         </div>
 
-        <button type="submit" class="btn btn-primary btn-block" data-i18n="submitDeposit">Submit Deposit Request</button>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="submitDeposit">Submit Deposit
+          Request</button>
       </form>
     </div>
   </div>
@@ -444,7 +508,7 @@
             <span>0% Fee</span>
           </button>
           <button type="button" class="wd-method-btn" data-wd-method="usdt">
-            <strong>4. USDT TRC20</strong>
+            <strong>4. <abbr title="Tether TRC20">USDT TRC20</abbr></strong>
             <span class="warn">2% Fee</span>
           </button>
         </div>
@@ -457,7 +521,7 @@
         <!-- Method-specific fields -->
         <div id="wd-fields-upi" class="wd-fields">
           <div class="form-group">
-            <label data-i18n="upiId">UPI ID</label>
+            <label data-i18n="upiId"><abbr>UPI ID</abbr></label>
             <input type="text" id="wd-upi-id" placeholder="e.g. yourname@okicici" />
           </div>
           <div class="form-group">
@@ -501,9 +565,11 @@
           </div>
           <div class="fee-breakdown" id="usdt-fee-breakdown">
             <div><span data-i18n="grossAmount">Gross Amount</span><strong id="fb-gross">₹0.00</strong></div>
-            <div class="fee-row"><span data-i18n="usdtChargeLabel">USDT Withdrawal Charge (2%)</span><strong id="fb-fee">-₹0.00</strong></div>
+            <div class="fee-row"><span data-i18n="usdtChargeLabel">USDT Withdrawal Charge (2%)</span><strong
+                id="fb-fee">-₹0.00</strong></div>
             <div class="net-row"><span data-i18n="netPayout">Net Payout</span><strong id="fb-net">₹0.00</strong></div>
-            <div class="usdt-row"><span data-i18n="estUsdt">Estimated USDT (TRC20)</span><strong id="fb-usdt">0.0000 USDT</strong></div>
+            <div class="usdt-row"><span data-i18n="estUsdt">Estimated USDT (TRC20)</span><strong id="fb-usdt">0.0000
+                USDT</strong></div>
           </div>
         </div>
 
@@ -602,7 +668,8 @@
         </div>
         <div class="form-group">
           <label data-i18n="rulesLabel">Rules / Notes</label>
-          <textarea id="at-rules" rows="2" placeholder="No emulator, no hacking, screenshot required for dispute."></textarea>
+          <textarea id="at-rules" rows="2"
+            placeholder="No emulator, no hacking, screenshot required for dispute."></textarea>
         </div>
         <button type="submit" class="btn btn-primary btn-block" data-i18n="saveTournament">Save Tournament</button>
       </form>
@@ -615,5 +682,5 @@
   <script src="js/admin.js"></script>
   <script src="js/app.js"></script>
 </body>
-</html>
 
+</html>
